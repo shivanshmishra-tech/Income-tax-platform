@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Shivansh Personal Income Tax Calculator 2026"
+version = "1.0.0"
+id = "artifacts/tax-calculator"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25654
+
+[services.development]
+run = "pnpm --filter @workspace/tax-calculator run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tax-calculator", "run", "build" ]
+publicDir = "artifacts/tax-calculator/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25654"
+BASE_PATH = "/"

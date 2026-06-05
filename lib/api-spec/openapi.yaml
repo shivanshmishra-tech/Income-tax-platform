@@ -1,22 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Shivansh Personal Income Tax Calculator 2026 API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tax
+    description: Tax rules and calculation
+  - name: knowledge
+    description: Knowledge Center operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +26,348 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /tax/rules:
+    get:
+      operationId: getTaxRules
+      tags: [tax]
+      summary: Get current tax rules JSON
+      responses:
+        "200":
+          description: Tax rules
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxRules"
+    put:
+      operationId: updateTaxRules
+      tags: [tax]
+      summary: Update tax rules (approve & merge from Knowledge Center)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaxRulesInput"
+      responses:
+        "200":
+          description: Updated tax rules
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxRules"
+
+  /tax/calculate:
+    post:
+      operationId: calculateTax
+      tags: [tax]
+      summary: Calculate tax for both Old and New regimes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaxInput"
+      responses:
+        "200":
+          description: Tax calculation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxResult"
+
+  /knowledge/upload:
+    post:
+      operationId: uploadKnowledgeDocument
+      tags: [knowledge]
+      summary: Upload PDF/TXT for knowledge center parsing (base64 encoded)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeDocumentUpload"
+      responses:
+        "200":
+          description: Parsed document with suggested rule updates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeParseResult"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    TaxSlab:
+      type: object
+      required: [from, to, rate]
+      properties:
+        from:
+          type: number
+        to:
+          type: ["number", "null"]
+        rate:
+          type: number
+        description:
+          type: string
+
+    SurchargeRate:
+      type: object
+      required: [from, to, rate]
+      properties:
+        from:
+          type: number
+        to:
+          type: ["number", "null"]
+        rate:
+          type: number
+
+    Deduction:
+      type: object
+      required: [limit, description]
+      properties:
+        limit:
+          type: number
+        description:
+          type: string
+
+    TaxRegime:
+      type: object
+      required: [slabs, standardDeduction, rebate87ALimit, rebate87AAmount]
+      properties:
+        slabs:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaxSlab"
+        standardDeduction:
+          type: number
+        rebate87ALimit:
+          type: number
+        rebate87AAmount:
+          type: number
+
+    TaxRules:
+      type: object
+      required: [fiscalYear, assessmentYear, oldRegime, newRegime, cessRate, surchargeRates, deductions]
+      properties:
+        fiscalYear:
+          type: string
+        assessmentYear:
+          type: string
+        cessRate:
+          type: number
+        surchargeRates:
+          type: array
+          items:
+            $ref: "#/components/schemas/SurchargeRate"
+        oldRegime:
+          $ref: "#/components/schemas/TaxRegime"
+        newRegime:
+          $ref: "#/components/schemas/TaxRegime"
+        deductions:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/Deduction"
+        hraExemption:
+          type: object
+          properties:
+            metroSalaryPercent:
+              type: number
+            nonMetroSalaryPercent:
+              type: number
+            actualHraReceived:
+              type: string
+            excessRentOverSalary:
+              type: string
+
+    TaxRulesInput:
+      type: object
+      properties:
+        fiscalYear:
+          type: string
+        assessmentYear:
+          type: string
+        cessRate:
+          type: number
+        surchargeRates:
+          type: array
+          items:
+            $ref: "#/components/schemas/SurchargeRate"
+        oldRegime:
+          $ref: "#/components/schemas/TaxRegime"
+        newRegime:
+          $ref: "#/components/schemas/TaxRegime"
+        deductions:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/Deduction"
+
+    SalaryIncome:
+      type: object
+      properties:
+        basic:
+          type: number
+        hra:
+          type: number
+        lta:
+          type: number
+        otherAllowances:
+          type: number
+        isMetro:
+          type: boolean
+        rentPaid:
+          type: number
+
+    HousePropertyIncome:
+      type: object
+      properties:
+        annualRentReceived:
+          type: number
+        interestOnHomeLoan:
+          type: number
+        isLetOut:
+          type: boolean
+
+    CapitalGainsIncome:
+      type: object
+      properties:
+        shortTermGains:
+          type: number
+        longTermGains:
+          type: number
+
+    BusinessIncome:
+      type: object
+      properties:
+        presumptiveIncome:
+          type: number
+
+    OtherSourcesIncome:
+      type: object
+      properties:
+        interestIncome:
+          type: number
+        dividends:
+          type: number
+        otherIncome:
+          type: number
+
+    Deductions80:
+      type: object
+      properties:
+        sec80C:
+          type: number
+        sec80D:
+          type: number
+        sec80CCD1B:
+          type: number
+        sec80G:
+          type: number
+        sec80E:
+          type: number
+        sec80TTA:
+          type: number
+        sec80TTB:
+          type: number
+
+    TaxInput:
+      type: object
+      required: [salary, houseProperty, capitalGains, business, otherSources, deductions]
+      properties:
+        salary:
+          $ref: "#/components/schemas/SalaryIncome"
+        houseProperty:
+          $ref: "#/components/schemas/HousePropertyIncome"
+        capitalGains:
+          $ref: "#/components/schemas/CapitalGainsIncome"
+        business:
+          $ref: "#/components/schemas/BusinessIncome"
+        otherSources:
+          $ref: "#/components/schemas/OtherSourcesIncome"
+        deductions:
+          $ref: "#/components/schemas/Deductions80"
+
+    RegimeTaxBreakdown:
+      type: object
+      required: [grossIncome, totalDeductions, taxableIncome, taxBeforeRebate, rebate87A, taxAfterRebate, surcharge, cess, totalTax, effectiveRate]
+      properties:
+        grossIncome:
+          type: number
+        totalDeductions:
+          type: number
+        taxableIncome:
+          type: number
+        taxBeforeRebate:
+          type: number
+        rebate87A:
+          type: number
+        taxAfterRebate:
+          type: number
+        surcharge:
+          type: number
+        cess:
+          type: number
+        totalTax:
+          type: number
+        effectiveRate:
+          type: number
+        slabBreakdown:
+          type: array
+          items:
+            type: object
+            required: [description, taxableAmount, rate, tax]
+            properties:
+              description:
+                type: string
+              taxableAmount:
+                type: number
+              rate:
+                type: number
+              tax:
+                type: number
+
+    TaxResult:
+      type: object
+      required: [oldRegime, newRegime, recommendedRegime, savings]
+      properties:
+        oldRegime:
+          $ref: "#/components/schemas/RegimeTaxBreakdown"
+        newRegime:
+          $ref: "#/components/schemas/RegimeTaxBreakdown"
+        recommendedRegime:
+          type: string
+          enum: [old, new]
+        savings:
+          type: number
+
+    KnowledgeDocumentUpload:
+      type: object
+      required: [fileName, fileContent, fileType]
+      properties:
+        fileName:
+          type: string
+        fileContent:
+          type: string
+          description: Base64 encoded file content
+        fileType:
+          type: string
+          enum: [pdf, txt]
+
+    KnowledgeParseResult:
+      type: object
+      required: [fileName, parsedSummary, suggestedUpdates, rawText]
+      properties:
+        fileName:
+          type: string
+        parsedSummary:
+          type: string
+        rawText:
+          type: string
+        suggestedUpdates:
+          $ref: "#/components/schemas/TaxRulesInput"

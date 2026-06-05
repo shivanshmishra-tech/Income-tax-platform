@@ -1,44 +1,61 @@
-# [Project name]
+# Shivansh Personal Income Tax Calculator 2026
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A personal Indian income tax planning tool for FY 2024-25 / AY 2025-26. Calculates Old vs New regime tax liability in real-time and provides dynamic tax planning tips.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/tax-calculator run dev` — run the frontend (port 25654)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite, Tailwind CSS, Lucide React, shadcn/ui
 - API: Express 5
-- DB: PostgreSQL + Drizzle ORM
+- Storage: Local JSON file (`artifacts/api-server/data/tax_rules.json`)
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — OpenAPI contract (source of truth)
+- `artifacts/api-server/data/tax_rules.json` — **The Brain**: all tax slabs, cess, surcharge, deduction limits
+- `artifacts/api-server/src/lib/taxEngine.ts` — Dual regime tax calculation engine
+- `artifacts/api-server/src/routes/tax.ts` — Tax rules CRUD + calculation routes
+- `artifacts/api-server/src/routes/knowledge.ts` — Knowledge Center file upload route
+- `artifacts/tax-calculator/src/pages/dashboard.tsx` — Main 3-column app layout
+- `artifacts/tax-calculator/src/components/knowledge-modal.tsx` — Knowledge Center modal
+- `artifacts/tax-calculator/src/lib/format.ts` — Indian number formatting utilities
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- **Local JSON as the database**: `tax_rules.json` is the single source of truth for all tax rules. Routes read it at request time (no caching) so file edits are immediately reflected.
+- **File path resolution**: The API server uses `fileURLToPath(import.meta.url)` + `path.resolve(__dirname, "../data/tax_rules.json")`. Since esbuild outputs to `dist/`, the data folder must be at `artifacts/api-server/data/`.
+- **No multipart/form-data in OpenAPI spec**: The file upload uses base64-encoded JSON to avoid Zod codegen issues with `File`/`Blob` types in Node context.
+- **Dual regime engine**: `taxEngine.ts` computes old and new regime independently from the same `TaxInput`, applying HRA exemption, home loan deductions, and Chapter VI-A caps entirely from `tax_rules.json` values.
+- **300ms debounce**: The frontend debounces `useCalculateTax` mutations on every form state change to avoid flooding the API.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Five income heads: Salary (with HRA exemption calc), House Property, Capital Gains, Business/Profession, Other Sources
+- Chapter VI-A deductions: 80C, 80D, 80CCD(1B), 80G, 80E, 80TTA/80TTB
+- Real-time Old vs New regime comparison table with highlighted winner
+- Dynamic tax planning sidebar with contextual tips
+- Knowledge Center: upload PDF/TXT documents, simulate parsing, approve & merge rule updates
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+_Populate as you build._
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- The `tax_rules.json` path depends on the esbuild output location. If the server package structure changes, update the `path.resolve` in `tax.ts`.
+- Always re-run `pnpm --filter @workspace/api-spec run codegen` after any OpenAPI spec change before touching frontend or backend code.
+- `react-dropzone` must remain in `artifacts/tax-calculator/package.json` devDependencies.
 
 ## Pointers
 

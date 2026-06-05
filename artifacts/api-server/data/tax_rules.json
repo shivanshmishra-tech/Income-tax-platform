@@ -1,0 +1,77 @@
+{
+  "fiscalYear": "2024-25",
+  "assessmentYear": "2025-26",
+  "cessRate": 0.04,
+  "surchargeRates": [
+    { "from": 0, "to": 5000000, "rate": 0.00, "label": "No surcharge" },
+    { "from": 5000000, "to": 10000000, "rate": 0.10, "label": "10% surcharge" },
+    { "from": 10000000, "to": 20000000, "rate": 0.15, "label": "15% surcharge" },
+    { "from": 20000000, "to": 50000000, "rate": 0.25, "label": "25% surcharge" },
+    { "from": 50000000, "to": null, "rate": 0.37, "label": "37% surcharge (max 25% under new regime)" }
+  ],
+  "newRegimeSurchargeCapAt25": 50000000,
+  "oldRegime": {
+    "standardDeduction": 50000,
+    "rebate87ALimit": 500000,
+    "rebate87AAmount": 12500,
+    "slabs": [
+      { "from": 0, "to": 250000, "rate": 0.00, "description": "Up to ₹2,50,000" },
+      { "from": 250000, "to": 500000, "rate": 0.05, "description": "₹2,50,001 – ₹5,00,000 @ 5%" },
+      { "from": 500000, "to": 1000000, "rate": 0.20, "description": "₹5,00,001 – ₹10,00,000 @ 20%" },
+      { "from": 1000000, "to": null, "rate": 0.30, "description": "Above ₹10,00,000 @ 30%" }
+    ]
+  },
+  "newRegime": {
+    "standardDeduction": 75000,
+    "rebate87ALimit": 700000,
+    "rebate87AAmount": 25000,
+    "slabs": [
+      { "from": 0, "to": 300000, "rate": 0.00, "description": "Up to ₹3,00,000" },
+      { "from": 300000, "to": 700000, "rate": 0.05, "description": "₹3,00,001 – ₹7,00,000 @ 5%" },
+      { "from": 700000, "to": 1000000, "rate": 0.10, "description": "₹7,00,001 – ₹10,00,000 @ 10%" },
+      { "from": 1000000, "to": 1200000, "rate": 0.15, "description": "₹10,00,001 – ₹12,00,000 @ 15%" },
+      { "from": 1200000, "to": 1500000, "rate": 0.20, "description": "₹12,00,001 – ₹15,00,000 @ 20%" },
+      { "from": 1500000, "to": null, "rate": 0.30, "description": "Above ₹15,00,000 @ 30%" }
+    ]
+  },
+  "deductions": {
+    "80C": {
+      "limit": 150000,
+      "description": "ELSS, PPF, LIC, ELSS Mutual Funds, EPF, NSC, Home Loan Principal, etc."
+    },
+    "80D": {
+      "limit": 25000,
+      "limitSeniorCitizen": 50000,
+      "description": "Health Insurance Premium (self/family). ₹25,000 general; ₹50,000 for senior citizens"
+    },
+    "80CCD1B": {
+      "limit": 50000,
+      "description": "Additional NPS contribution (over and above 80C limit)"
+    },
+    "80G": {
+      "limit": null,
+      "description": "Donations to charitable institutions (50%/100% of donation depending on fund)"
+    },
+    "80E": {
+      "limit": null,
+      "description": "Interest on Education Loan (no upper limit, allowed for 8 years)"
+    },
+    "80TTA": {
+      "limit": 10000,
+      "description": "Interest on savings account (non-senior citizens)"
+    },
+    "80TTB": {
+      "limit": 50000,
+      "description": "Interest on deposits for senior citizens (replaces 80TTA)"
+    },
+    "homeLoanInterestSelfOccupied": {
+      "limit": 200000,
+      "description": "Interest on home loan for self-occupied property under Sec 24(b)"
+    }
+  },
+  "hraExemption": {
+    "metroSalaryPercent": 0.50,
+    "nonMetroSalaryPercent": 0.40,
+    "description": "HRA exemption = min of: (1) Actual HRA received, (2) 50%/40% of Basic Salary, (3) Rent paid minus 10% of Basic Salary"
+  }
+}
