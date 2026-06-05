@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, AlertCircle, Info, Calculator } from "lucide-react";
+import { Loader2, AlertCircle, Info, Calculator, Download } from "lucide-react";
+import { exportTaxReportPDF } from "@/lib/pdf-export";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
@@ -209,9 +210,23 @@ export default function Dashboard() {
           {/* Comparison Table */}
           <Card className="mt-12 overflow-hidden shadow-md">
             <CardHeader className="bg-muted/50 border-b">
-              <CardTitle className="flex items-center gap-2">
-                <Calculator className="w-5 h-5 text-primary" />
-                Tax Comparison
+              <CardTitle className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2">
+                  <Calculator className="w-5 h-5 text-primary" />
+                  Tax Comparison
+                </span>
+                {taxResult && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => exportTaxReportPDF(taxResult, taxInput)}
+                    data-testid="button-export-pdf"
+                    className="flex items-center gap-1.5 text-xs font-semibold border-primary/30 text-primary hover:bg-primary/5"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Export PDF
+                  </Button>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
