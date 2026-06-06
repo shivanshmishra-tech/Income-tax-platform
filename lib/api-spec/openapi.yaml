@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
-  description: Shivansh Personal Income Tax Calculator 2026 API
+  version: 0.2.0
+  description: Shivansh Income Tax Research & Compliance Platform API
 servers:
   - url: /api
     description: Base API path
@@ -13,6 +13,8 @@ tags:
     description: Tax rules and calculation
   - name: knowledge
     description: Knowledge Center operations
+  - name: legal
+    description: Legal Research & Compliance
 paths:
   /healthz:
     get:
@@ -31,14 +33,13 @@ paths:
     get:
       operationId: getTaxRules
       tags: [tax]
-      summary: Get tax rules for a fiscal year
+      summary: Get tax rules for a fiscal/tax year
       parameters:
         - in: query
           name: year
           schema:
             type: string
           required: false
-          description: Fiscal year e.g. 2024-25 (defaults to latest)
       responses:
         "200":
           description: Tax rules
@@ -49,7 +50,7 @@ paths:
     put:
       operationId: updateTaxRules
       tags: [tax]
-      summary: Update tax rules (approve & merge from Knowledge Center)
+      summary: Update tax rules
       requestBody:
         required: true
         content:
@@ -68,10 +69,10 @@ paths:
     get:
       operationId: getAvailableFiscalYears
       tags: [tax]
-      summary: Get list of available fiscal years
+      summary: Get available tax/fiscal years
       responses:
         "200":
-          description: List of fiscal years
+          description: List of years
           content:
             application/json:
               schema:
@@ -81,7 +82,7 @@ paths:
     post:
       operationId: calculateTax
       tags: [tax]
-      summary: Calculate tax for both Old and New regimes
+      summary: Calculate tax for both regimes
       requestBody:
         required: true
         content:
@@ -100,7 +101,7 @@ paths:
     post:
       operationId: uploadKnowledgeDocument
       tags: [knowledge]
-      summary: Upload PDF/TXT for knowledge center parsing (base64 encoded)
+      summary: Upload document for knowledge center (base64)
       requestBody:
         required: true
         content:
@@ -109,11 +110,284 @@ paths:
               $ref: "#/components/schemas/KnowledgeDocumentUpload"
       responses:
         "200":
-          description: Parsed document with suggested rule updates
+          description: Parsed document result
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/KnowledgeParseResult"
+
+  /legal/dashboard:
+    get:
+      operationId: getLegalDashboard
+      tags: [legal]
+      summary: Dashboard stats for the legal research center
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDashboardStats"
+
+  /legal/documents:
+    get:
+      operationId: getLegalDocuments
+      tags: [legal]
+      summary: List legal documents with optional filters
+      parameters:
+        - in: query
+          name: type
+          schema:
+            $ref: "#/components/schemas/LegalDocumentType"
+          required: false
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/LegalDocumentStatus"
+          required: false
+        - in: query
+          name: verificationStatus
+          schema:
+            $ref: "#/components/schemas/VerificationStatus"
+          required: false
+        - in: query
+          name: page
+          schema:
+            type: integer
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          required: false
+      responses:
+        "200":
+          description: Paginated list of documents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocumentList"
+    post:
+      operationId: createLegalDocument
+      tags: [legal]
+      summary: Add a new legal document (enters PendingReview)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LegalDocumentInput"
+      responses:
+        "201":
+          description: Created document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocument"
+
+  /legal/documents/search:
+    get:
+      operationId: searchLegalDocuments
+      tags: [legal]
+      summary: Search legal documents by keyword, section, rule, type
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: section
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: rule
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: type
+          schema:
+            $ref: "#/components/schemas/LegalDocumentType"
+          required: false
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/LegalDocumentStatus"
+          required: false
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalSearchResult"
+
+  /legal/documents/{id}:
+    get:
+      operationId: getLegalDocument
+      tags: [legal]
+      summary: Get a single legal document by ID
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: Document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocument"
+        "404":
+          description: Not found
+    put:
+      operationId: updateLegalDocument
+      tags: [legal]
+      summary: Update a legal document
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LegalDocumentInput"
+      responses:
+        "200":
+          description: Updated document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocument"
+
+  /legal/documents/{id}/approve:
+    post:
+      operationId: approveLegalDocument
+      tags: [legal]
+      summary: Approve a pending document
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notes:
+                  type: string
+      responses:
+        "200":
+          description: Approved document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocument"
+
+  /legal/documents/{id}/reject:
+    post:
+      operationId: rejectLegalDocument
+      tags: [legal]
+      summary: Reject a pending document
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+      responses:
+        "200":
+          description: Rejected document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocument"
+
+  /legal/sections:
+    get:
+      operationId: getSectionMappings
+      tags: [legal]
+      summary: Get IT Act 1961 → 2025 section mappings
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: mappingStatus
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: Section mappings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SectionMappingList"
+
+  /legal/sections/{act1961Section}:
+    get:
+      operationId: getSectionMapping
+      tags: [legal]
+      summary: Get mapping for a specific IT Act 1961 section
+      parameters:
+        - in: path
+          name: act1961Section
+          schema:
+            type: string
+          required: true
+      responses:
+        "200":
+          description: Section mapping
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SectionMapping"
+        "404":
+          description: Not found
+
+  /legal/import:
+    post:
+      operationId: importCalculatorData
+      tags: [legal]
+      summary: Import JSON/Excel/PDF to auto-fill calculator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportRequest"
+      responses:
+        "200":
+          description: Parsed calculator data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResult"
 
 components:
   schemas:
@@ -137,19 +411,11 @@ components:
 
     TaxpayerType:
       type: string
-      enum:
-        - Individual
-        - HUF
-        - Firm
-        - LLP
-        - BodyCorporate
+      enum: [Individual, HUF, Firm, LLP, BodyCorporate]
 
     AgeCategory:
       type: string
-      enum:
-        - BelowSixty
-        - SeniorCitizen
-        - SuperSenior
+      enum: [BelowSixty, SeniorCitizen, SuperSenior]
 
     TaxSlab:
       type: object
@@ -229,6 +495,14 @@ components:
         fiscalYear:
           type: string
         assessmentYear:
+          type: string
+        taxYear:
+          type: string
+        terminologyNote:
+          type: string
+        ratesVerified:
+          type: boolean
+        ratesNote:
           type: string
         cessRate:
           type: number
@@ -380,7 +654,6 @@ components:
           $ref: "#/components/schemas/AgeCategory"
         fiscalYear:
           type: string
-          description: Fiscal year e.g. 2024-25
         salary:
           $ref: "#/components/schemas/SalaryIncome"
         houseProperty:
@@ -395,7 +668,6 @@ components:
           $ref: "#/components/schemas/Deductions80"
         bodyCorporateRateIndex:
           type: number
-          description: Index into bodyCorporateRates array for body corporate taxpayers
 
     TaxHealthScore:
       type: object
@@ -403,7 +675,6 @@ components:
       properties:
         score:
           type: number
-          description: 0-100 score
         grade:
           type: string
           enum: [Excellent, Good, Average, NeedsAttention]
@@ -439,6 +710,22 @@ components:
         tax:
           type: number
 
+    LegalReference:
+      type: object
+      properties:
+        section:
+          type: string
+        rule:
+          type: string
+        docId:
+          type: string
+        docTitle:
+          type: string
+        effectiveDate:
+          type: string
+        sourceUrl:
+          type: string
+
     RegimeTaxBreakdown:
       type: object
       required: [grossIncome, totalDeductions, taxableIncome, taxBeforeRebate, rebate87A, taxAfterRebate, surcharge, marginalRelief, cess, totalTax, effectiveRate]
@@ -469,6 +756,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SlabBreakdownItem"
+        legalReferences:
+          type: array
+          items:
+            $ref: "#/components/schemas/LegalReference"
 
     TaxResult:
       type: object
@@ -493,6 +784,8 @@ components:
           type: boolean
         hraExemptionAmount:
           type: number
+        ratesVerificationNote:
+          type: string
 
     KnowledgeDocumentUpload:
       type: object
@@ -502,7 +795,6 @@ components:
           type: string
         fileContent:
           type: string
-          description: Base64 encoded file content
         fileType:
           type: string
           enum: [pdf, txt]
@@ -519,3 +811,272 @@ components:
           type: string
         suggestedUpdates:
           $ref: "#/components/schemas/TaxRulesInput"
+
+    LegalDocumentType:
+      type: string
+      enum: [Notification, Circular, Order, Act, Rule, Amendment, FinanceAct, Budget, Press Release, Clarification]
+
+    LegalDocumentStatus:
+      type: string
+      enum: [PendingReview, Active, Superseded, Repealed, Rejected]
+
+    VerificationStatus:
+      type: string
+      enum: [Verified, VerificationRequired, Unverified]
+
+    AmendmentHistoryItem:
+      type: object
+      required: [date, description]
+      properties:
+        date:
+          type: string
+        description:
+          type: string
+        amendedBy:
+          type: string
+
+    LegalDocument:
+      type: object
+      required: [id, type, title, effectiveDate, summary, status, verificationStatus, addedDate]
+      properties:
+        id:
+          type: string
+        type:
+          $ref: "#/components/schemas/LegalDocumentType"
+        docNumber:
+          type: string
+        title:
+          type: string
+        effectiveDate:
+          type: string
+        expiryDate:
+          type: ["string", "null"]
+        sections:
+          type: array
+          items:
+            type: string
+        rules:
+          type: array
+          items:
+            type: string
+        keywords:
+          type: array
+          items:
+            type: string
+        summary:
+          type: string
+        fullText:
+          type: ["string", "null"]
+        sourceUrl:
+          type: ["string", "null"]
+        status:
+          $ref: "#/components/schemas/LegalDocumentStatus"
+        verificationStatus:
+          $ref: "#/components/schemas/VerificationStatus"
+        addedDate:
+          type: string
+        approvedDate:
+          type: ["string", "null"]
+        rejectionReason:
+          type: ["string", "null"]
+        amendmentHistory:
+          type: array
+          items:
+            $ref: "#/components/schemas/AmendmentHistoryItem"
+        relatedDocIds:
+          type: array
+          items:
+            type: string
+
+    LegalDocumentInput:
+      type: object
+      required: [type, title, effectiveDate, summary]
+      properties:
+        type:
+          $ref: "#/components/schemas/LegalDocumentType"
+        docNumber:
+          type: string
+        title:
+          type: string
+        effectiveDate:
+          type: string
+        expiryDate:
+          type: ["string", "null"]
+        sections:
+          type: array
+          items:
+            type: string
+        rules:
+          type: array
+          items:
+            type: string
+        keywords:
+          type: array
+          items:
+            type: string
+        summary:
+          type: string
+        fullText:
+          type: ["string", "null"]
+        sourceUrl:
+          type: ["string", "null"]
+        relatedDocIds:
+          type: array
+          items:
+            type: string
+
+    LegalDocumentList:
+      type: object
+      required: [documents, total, page, limit]
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/LegalDocument"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    LegalSearchResult:
+      type: object
+      required: [documents, total, query]
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/LegalDocument"
+        total:
+          type: integer
+        query:
+          type: string
+
+    MappingStatus:
+      type: string
+      enum: [Mapped, Unmapped, Modified, Removed, New]
+
+    SectionMapping:
+      type: object
+      required: [id, act1961Section, heading1961, mappingStatus, verificationStatus]
+      properties:
+        id:
+          type: string
+        act1961Section:
+          type: string
+        act1961Chapter:
+          type: string
+        heading1961:
+          type: string
+        act2025Section:
+          type: ["string", "null"]
+        act2025Chapter:
+          type: ["string", "null"]
+        heading2025:
+          type: ["string", "null"]
+        mappingStatus:
+          $ref: "#/components/schemas/MappingStatus"
+        notes:
+          type: ["string", "null"]
+        verificationStatus:
+          $ref: "#/components/schemas/VerificationStatus"
+        effectiveFrom:
+          type: string
+
+    SectionMappingList:
+      type: object
+      required: [mappings, total]
+      properties:
+        mappings:
+          type: array
+          items:
+            $ref: "#/components/schemas/SectionMapping"
+        total:
+          type: integer
+
+    LegalDashboardStats:
+      type: object
+      required: [totalDocuments, activeNotifications, activeCirculars, activeOrders, pendingReview, lastUpdated, recentDocuments]
+      properties:
+        totalDocuments:
+          type: integer
+        activeNotifications:
+          type: integer
+        activeCirculars:
+          type: integer
+        activeOrders:
+          type: integer
+        activeActs:
+          type: integer
+        pendingReview:
+          type: integer
+        recentAmendments:
+          type: integer
+        lastUpdated:
+          type: string
+        recentDocuments:
+          type: array
+          items:
+            $ref: "#/components/schemas/LegalDocument"
+        officialSources:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              url:
+                type: string
+              description:
+                type: string
+
+    ImportRequest:
+      type: object
+      required: [fileContent, fileType, fileName]
+      properties:
+        fileName:
+          type: string
+        fileContent:
+          type: string
+          description: Base64 encoded file content
+        fileType:
+          type: string
+          enum: [json, excel, pdf]
+
+    ImportResult:
+      type: object
+      required: [success, fieldsFound, fieldsNotFound, warnings]
+      properties:
+        success:
+          type: boolean
+        taxInput:
+          $ref: "#/components/schemas/TaxInput"
+        fieldsFound:
+          type: array
+          items:
+            type: string
+        fieldsNotFound:
+          type: array
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: string
+        rawText:
+          type: string
+
+    GetLegalDocumentsParams:
+      type: object
+      properties:
+        type:
+          $ref: "#/components/schemas/LegalDocumentType"
+        status:
+          $ref: "#/components/schemas/LegalDocumentStatus"
+        verificationStatus:
+          $ref: "#/components/schemas/VerificationStatus"
+        page:
+          type: integer
+        limit:
+          type: integer
