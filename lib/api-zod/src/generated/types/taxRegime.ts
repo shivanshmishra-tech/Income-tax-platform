@@ -9,6 +9,8 @@ import type { TaxSlab } from './taxSlab';
 
 export interface TaxRegime {
   slabs: TaxSlab[];
+  seniorSlabs?: TaxSlab[];
+  superSeniorSlabs?: TaxSlab[];
   standardDeduction: number;
   rebate87ALimit: number;
   rebate87AAmount: number;

@@ -31,7 +31,14 @@ paths:
     get:
       operationId: getTaxRules
       tags: [tax]
-      summary: Get current tax rules JSON
+      summary: Get tax rules for a fiscal year
+      parameters:
+        - in: query
+          name: year
+          schema:
+            type: string
+          required: false
+          description: Fiscal year e.g. 2024-25 (defaults to latest)
       responses:
         "200":
           description: Tax rules
@@ -56,6 +63,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TaxRules"
+
+  /tax/rules/years:
+    get:
+      operationId: getAvailableFiscalYears
+      tags: [tax]
+      summary: Get list of available fiscal years
+      responses:
+        "200":
+          description: List of fiscal years
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FiscalYearList"
 
   /tax/calculate:
     post:
@@ -104,6 +124,33 @@ components:
         status:
           type: string
 
+    FiscalYearList:
+      type: object
+      required: [years, latest]
+      properties:
+        years:
+          type: array
+          items:
+            type: string
+        latest:
+          type: string
+
+    TaxpayerType:
+      type: string
+      enum:
+        - Individual
+        - HUF
+        - Firm
+        - LLP
+        - BodyCorporate
+
+    AgeCategory:
+      type: string
+      enum:
+        - BelowSixty
+        - SeniorCitizen
+        - SuperSenior
+
     TaxSlab:
       type: object
       required: [from, to, rate]
@@ -127,12 +174,16 @@ components:
           type: ["number", "null"]
         rate:
           type: number
+        label:
+          type: string
 
     Deduction:
       type: object
       required: [limit, description]
       properties:
         limit:
+          type: ["number", "null"]
+        limitSeniorCitizen:
           type: number
         description:
           type: string
@@ -145,12 +196,31 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TaxSlab"
+        seniorSlabs:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaxSlab"
+        superSeniorSlabs:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaxSlab"
         standardDeduction:
           type: number
         rebate87ALimit:
           type: number
         rebate87AAmount:
           type: number
+
+    FlatRateTax:
+      type: object
+      required: [rate, surchargeRate, description]
+      properties:
+        rate:
+          type: number
+        surchargeRate:
+          type: number
+        description:
+          type: string
 
     TaxRules:
       type: object
@@ -166,10 +236,28 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SurchargeRate"
+        newRegimeSurchargeCapAt25:
+          type: number
         oldRegime:
           $ref: "#/components/schemas/TaxRegime"
         newRegime:
           $ref: "#/components/schemas/TaxRegime"
+        firmLLPRate:
+          $ref: "#/components/schemas/FlatRateTax"
+        bodyCorporateRates:
+          type: array
+          items:
+            type: object
+            required: [label, rate, surchargeRate, condition]
+            properties:
+              label:
+                type: string
+              rate:
+                type: number
+              surchargeRate:
+                type: number
+              condition:
+                type: string
         deductions:
           type: object
           additionalProperties:
@@ -181,10 +269,6 @@ components:
               type: number
             nonMetroSalaryPercent:
               type: number
-            actualHraReceived:
-              type: string
-            excessRentOverSalary:
-              type: string
 
     TaxRulesInput:
       type: object
@@ -241,11 +325,17 @@ components:
           type: number
         longTermGains:
           type: number
+        stcgSpecialRate:
+          type: number
+        ltcgExemptLimit:
+          type: number
 
     BusinessIncome:
       type: object
       properties:
         presumptiveIncome:
+          type: number
+        actualProfitLoss:
           type: number
 
     OtherSourcesIncome:
@@ -275,11 +365,22 @@ components:
           type: number
         sec80TTB:
           type: number
+        sec80EEA:
+          type: number
+        sec80GG:
+          type: number
 
     TaxInput:
       type: object
       required: [salary, houseProperty, capitalGains, business, otherSources, deductions]
       properties:
+        taxpayerType:
+          $ref: "#/components/schemas/TaxpayerType"
+        ageCategory:
+          $ref: "#/components/schemas/AgeCategory"
+        fiscalYear:
+          type: string
+          description: Fiscal year e.g. 2024-25
         salary:
           $ref: "#/components/schemas/SalaryIncome"
         houseProperty:
@@ -292,10 +393,55 @@ components:
           $ref: "#/components/schemas/OtherSourcesIncome"
         deductions:
           $ref: "#/components/schemas/Deductions80"
+        bodyCorporateRateIndex:
+          type: number
+          description: Index into bodyCorporateRates array for body corporate taxpayers
+
+    TaxHealthScore:
+      type: object
+      required: [score, grade, factors, tips]
+      properties:
+        score:
+          type: number
+          description: 0-100 score
+        grade:
+          type: string
+          enum: [Excellent, Good, Average, NeedsAttention]
+        factors:
+          type: object
+          required: [sec80CUtilization, npsUsed, healthInsurance, optimalRegime, hraOptimized]
+          properties:
+            sec80CUtilization:
+              type: number
+            npsUsed:
+              type: boolean
+            healthInsurance:
+              type: boolean
+            optimalRegime:
+              type: boolean
+            hraOptimized:
+              type: boolean
+        tips:
+          type: array
+          items:
+            type: string
+
+    SlabBreakdownItem:
+      type: object
+      required: [description, taxableAmount, rate, tax]
+      properties:
+        description:
+          type: string
+        taxableAmount:
+          type: number
+        rate:
+          type: number
+        tax:
+          type: number
 
     RegimeTaxBreakdown:
       type: object
-      required: [grossIncome, totalDeductions, taxableIncome, taxBeforeRebate, rebate87A, taxAfterRebate, surcharge, cess, totalTax, effectiveRate]
+      required: [grossIncome, totalDeductions, taxableIncome, taxBeforeRebate, rebate87A, taxAfterRebate, surcharge, marginalRelief, cess, totalTax, effectiveRate]
       properties:
         grossIncome:
           type: number
@@ -311,6 +457,8 @@ components:
           type: number
         surcharge:
           type: number
+        marginalRelief:
+          type: number
         cess:
           type: number
         totalTax:
@@ -320,22 +468,16 @@ components:
         slabBreakdown:
           type: array
           items:
-            type: object
-            required: [description, taxableAmount, rate, tax]
-            properties:
-              description:
-                type: string
-              taxableAmount:
-                type: number
-              rate:
-                type: number
-              tax:
-                type: number
+            $ref: "#/components/schemas/SlabBreakdownItem"
 
     TaxResult:
       type: object
-      required: [oldRegime, newRegime, recommendedRegime, savings]
+      required: [oldRegime, newRegime, recommendedRegime, savings, healthScore, fiscalYear, taxpayerType]
       properties:
+        fiscalYear:
+          type: string
+        taxpayerType:
+          $ref: "#/components/schemas/TaxpayerType"
         oldRegime:
           $ref: "#/components/schemas/RegimeTaxBreakdown"
         newRegime:
@@ -344,6 +486,12 @@ components:
           type: string
           enum: [old, new]
         savings:
+          type: number
+        healthScore:
+          $ref: "#/components/schemas/TaxHealthScore"
+        marginalReliefApplied:
+          type: boolean
+        hraExemptionAmount:
           type: number
 
     KnowledgeDocumentUpload:

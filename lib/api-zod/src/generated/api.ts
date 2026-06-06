@@ -17,8 +17,12 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * @summary Get current tax rules JSON
+ * @summary Get tax rules for a fiscal year
  */
+export const GetTaxRulesQueryParams = zod.object({
+  "year": zod.coerce.string().optional().describe('Fiscal year e.g. 2024-25 (defaults to latest)')
+})
+
 export const GetTaxRulesResponse = zod.object({
   "fiscalYear": zod.string(),
   "assessmentYear": zod.string(),
@@ -26,8 +30,10 @@ export const GetTaxRulesResponse = zod.object({
   "surchargeRates": zod.array(zod.object({
   "from": zod.number(),
   "to": zod.number().nullable(),
-  "rate": zod.number()
+  "rate": zod.number(),
+  "label": zod.string().optional()
 })),
+  "newRegimeSurchargeCapAt25": zod.number().optional(),
   "oldRegime": zod.object({
   "slabs": zod.array(zod.object({
   "from": zod.number(),
@@ -35,6 +41,18 @@ export const GetTaxRulesResponse = zod.object({
   "rate": zod.number(),
   "description": zod.string().optional()
 })),
+  "seniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
+  "superSeniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
   "standardDeduction": zod.number(),
   "rebate87ALimit": zod.number(),
   "rebate87AAmount": zod.number()
@@ -46,19 +64,41 @@ export const GetTaxRulesResponse = zod.object({
   "rate": zod.number(),
   "description": zod.string().optional()
 })),
+  "seniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
+  "superSeniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
   "standardDeduction": zod.number(),
   "rebate87ALimit": zod.number(),
   "rebate87AAmount": zod.number()
 }),
+  "firmLLPRate": zod.object({
+  "rate": zod.number(),
+  "surchargeRate": zod.number(),
+  "description": zod.string()
+}).optional(),
+  "bodyCorporateRates": zod.array(zod.object({
+  "label": zod.string(),
+  "rate": zod.number(),
+  "surchargeRate": zod.number(),
+  "condition": zod.string()
+})).optional(),
   "deductions": zod.record(zod.string(), zod.object({
-  "limit": zod.number(),
+  "limit": zod.number().nullable(),
+  "limitSeniorCitizen": zod.number().optional(),
   "description": zod.string()
 })),
   "hraExemption": zod.object({
   "metroSalaryPercent": zod.number().optional(),
-  "nonMetroSalaryPercent": zod.number().optional(),
-  "actualHraReceived": zod.string().optional(),
-  "excessRentOverSalary": zod.string().optional()
+  "nonMetroSalaryPercent": zod.number().optional()
 }).optional()
 })
 
@@ -73,7 +113,8 @@ export const UpdateTaxRulesBody = zod.object({
   "surchargeRates": zod.array(zod.object({
   "from": zod.number(),
   "to": zod.number().nullable(),
-  "rate": zod.number()
+  "rate": zod.number(),
+  "label": zod.string().optional()
 })).optional(),
   "oldRegime": zod.object({
   "slabs": zod.array(zod.object({
@@ -82,6 +123,18 @@ export const UpdateTaxRulesBody = zod.object({
   "rate": zod.number(),
   "description": zod.string().optional()
 })),
+  "seniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
+  "superSeniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
   "standardDeduction": zod.number(),
   "rebate87ALimit": zod.number(),
   "rebate87AAmount": zod.number()
@@ -93,12 +146,25 @@ export const UpdateTaxRulesBody = zod.object({
   "rate": zod.number(),
   "description": zod.string().optional()
 })),
+  "seniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
+  "superSeniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
   "standardDeduction": zod.number(),
   "rebate87ALimit": zod.number(),
   "rebate87AAmount": zod.number()
 }).optional(),
   "deductions": zod.record(zod.string(), zod.object({
-  "limit": zod.number(),
+  "limit": zod.number().nullable(),
+  "limitSeniorCitizen": zod.number().optional(),
   "description": zod.string()
 })).optional()
 })
@@ -110,8 +176,10 @@ export const UpdateTaxRulesResponse = zod.object({
   "surchargeRates": zod.array(zod.object({
   "from": zod.number(),
   "to": zod.number().nullable(),
-  "rate": zod.number()
+  "rate": zod.number(),
+  "label": zod.string().optional()
 })),
+  "newRegimeSurchargeCapAt25": zod.number().optional(),
   "oldRegime": zod.object({
   "slabs": zod.array(zod.object({
   "from": zod.number(),
@@ -119,6 +187,18 @@ export const UpdateTaxRulesResponse = zod.object({
   "rate": zod.number(),
   "description": zod.string().optional()
 })),
+  "seniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
+  "superSeniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
   "standardDeduction": zod.number(),
   "rebate87ALimit": zod.number(),
   "rebate87AAmount": zod.number()
@@ -130,20 +210,51 @@ export const UpdateTaxRulesResponse = zod.object({
   "rate": zod.number(),
   "description": zod.string().optional()
 })),
+  "seniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
+  "superSeniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
   "standardDeduction": zod.number(),
   "rebate87ALimit": zod.number(),
   "rebate87AAmount": zod.number()
 }),
+  "firmLLPRate": zod.object({
+  "rate": zod.number(),
+  "surchargeRate": zod.number(),
+  "description": zod.string()
+}).optional(),
+  "bodyCorporateRates": zod.array(zod.object({
+  "label": zod.string(),
+  "rate": zod.number(),
+  "surchargeRate": zod.number(),
+  "condition": zod.string()
+})).optional(),
   "deductions": zod.record(zod.string(), zod.object({
-  "limit": zod.number(),
+  "limit": zod.number().nullable(),
+  "limitSeniorCitizen": zod.number().optional(),
   "description": zod.string()
 })),
   "hraExemption": zod.object({
   "metroSalaryPercent": zod.number().optional(),
-  "nonMetroSalaryPercent": zod.number().optional(),
-  "actualHraReceived": zod.string().optional(),
-  "excessRentOverSalary": zod.string().optional()
+  "nonMetroSalaryPercent": zod.number().optional()
 }).optional()
+})
+
+
+/**
+ * @summary Get list of available fiscal years
+ */
+export const GetAvailableFiscalYearsResponse = zod.object({
+  "years": zod.array(zod.string()),
+  "latest": zod.string()
 })
 
 
@@ -151,6 +262,9 @@ export const UpdateTaxRulesResponse = zod.object({
  * @summary Calculate tax for both Old and New regimes
  */
 export const CalculateTaxBody = zod.object({
+  "taxpayerType": zod.enum(['Individual', 'HUF', 'Firm', 'LLP', 'BodyCorporate']).optional(),
+  "ageCategory": zod.enum(['BelowSixty', 'SeniorCitizen', 'SuperSenior']).optional(),
+  "fiscalYear": zod.string().optional().describe('Fiscal year e.g. 2024-25'),
   "salary": zod.object({
   "basic": zod.number().optional(),
   "hra": zod.number().optional(),
@@ -166,10 +280,13 @@ export const CalculateTaxBody = zod.object({
 }),
   "capitalGains": zod.object({
   "shortTermGains": zod.number().optional(),
-  "longTermGains": zod.number().optional()
+  "longTermGains": zod.number().optional(),
+  "stcgSpecialRate": zod.number().optional(),
+  "ltcgExemptLimit": zod.number().optional()
 }),
   "business": zod.object({
-  "presumptiveIncome": zod.number().optional()
+  "presumptiveIncome": zod.number().optional(),
+  "actualProfitLoss": zod.number().optional()
 }),
   "otherSources": zod.object({
   "interestIncome": zod.number().optional(),
@@ -183,11 +300,16 @@ export const CalculateTaxBody = zod.object({
   "sec80G": zod.number().optional(),
   "sec80E": zod.number().optional(),
   "sec80TTA": zod.number().optional(),
-  "sec80TTB": zod.number().optional()
-})
+  "sec80TTB": zod.number().optional(),
+  "sec80EEA": zod.number().optional(),
+  "sec80GG": zod.number().optional()
+}),
+  "bodyCorporateRateIndex": zod.number().optional().describe('Index into bodyCorporateRates array for body corporate taxpayers')
 })
 
 export const CalculateTaxResponse = zod.object({
+  "fiscalYear": zod.string(),
+  "taxpayerType": zod.enum(['Individual', 'HUF', 'Firm', 'LLP', 'BodyCorporate']),
   "oldRegime": zod.object({
   "grossIncome": zod.number(),
   "totalDeductions": zod.number(),
@@ -196,6 +318,7 @@ export const CalculateTaxResponse = zod.object({
   "rebate87A": zod.number(),
   "taxAfterRebate": zod.number(),
   "surcharge": zod.number(),
+  "marginalRelief": zod.number(),
   "cess": zod.number(),
   "totalTax": zod.number(),
   "effectiveRate": zod.number(),
@@ -214,6 +337,7 @@ export const CalculateTaxResponse = zod.object({
   "rebate87A": zod.number(),
   "taxAfterRebate": zod.number(),
   "surcharge": zod.number(),
+  "marginalRelief": zod.number(),
   "cess": zod.number(),
   "totalTax": zod.number(),
   "effectiveRate": zod.number(),
@@ -225,7 +349,21 @@ export const CalculateTaxResponse = zod.object({
 })).optional()
 }),
   "recommendedRegime": zod.enum(['old', 'new']),
-  "savings": zod.number()
+  "savings": zod.number(),
+  "healthScore": zod.object({
+  "score": zod.number().describe('0-100 score'),
+  "grade": zod.enum(['Excellent', 'Good', 'Average', 'NeedsAttention']),
+  "factors": zod.object({
+  "sec80CUtilization": zod.number(),
+  "npsUsed": zod.boolean(),
+  "healthInsurance": zod.boolean(),
+  "optimalRegime": zod.boolean(),
+  "hraOptimized": zod.boolean()
+}),
+  "tips": zod.array(zod.string())
+}),
+  "marginalReliefApplied": zod.boolean().optional(),
+  "hraExemptionAmount": zod.number().optional()
 })
 
 
@@ -249,7 +387,8 @@ export const UploadKnowledgeDocumentResponse = zod.object({
   "surchargeRates": zod.array(zod.object({
   "from": zod.number(),
   "to": zod.number().nullable(),
-  "rate": zod.number()
+  "rate": zod.number(),
+  "label": zod.string().optional()
 })).optional(),
   "oldRegime": zod.object({
   "slabs": zod.array(zod.object({
@@ -258,6 +397,18 @@ export const UploadKnowledgeDocumentResponse = zod.object({
   "rate": zod.number(),
   "description": zod.string().optional()
 })),
+  "seniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
+  "superSeniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
   "standardDeduction": zod.number(),
   "rebate87ALimit": zod.number(),
   "rebate87AAmount": zod.number()
@@ -269,12 +420,25 @@ export const UploadKnowledgeDocumentResponse = zod.object({
   "rate": zod.number(),
   "description": zod.string().optional()
 })),
+  "seniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
+  "superSeniorSlabs": zod.array(zod.object({
+  "from": zod.number(),
+  "to": zod.number().nullable(),
+  "rate": zod.number(),
+  "description": zod.string().optional()
+})).optional(),
   "standardDeduction": zod.number(),
   "rebate87ALimit": zod.number(),
   "rebate87AAmount": zod.number()
 }).optional(),
   "deductions": zod.record(zod.string(), zod.object({
-  "limit": zod.number(),
+  "limit": zod.number().nullable(),
+  "limitSeniorCitizen": zod.number().optional(),
   "description": zod.string()
 })).optional()
 })

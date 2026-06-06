@@ -9,4 +9,6 @@
 export interface CapitalGainsIncome {
   shortTermGains?: number;
   longTermGains?: number;
+  stcgSpecialRate?: number;
+  ltcgExemptLimit?: number;
 }

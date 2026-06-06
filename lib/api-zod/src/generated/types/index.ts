@@ -6,10 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './ageCategory';
 export * from './businessIncome';
 export * from './capitalGainsIncome';
 export * from './deduction';
 export * from './deductions80';
+export * from './fiscalYearList';
+export * from './flatRateTax';
+export * from './getTaxRulesParams';
 export * from './healthStatus';
 export * from './housePropertyIncome';
 export * from './knowledgeDocumentUpload';
@@ -17,14 +21,19 @@ export * from './knowledgeDocumentUploadFileType';
 export * from './knowledgeParseResult';
 export * from './otherSourcesIncome';
 export * from './regimeTaxBreakdown';
-export * from './regimeTaxBreakdownSlabBreakdownItem';
 export * from './salaryIncome';
+export * from './slabBreakdownItem';
 export * from './surchargeRate';
+export * from './taxHealthScore';
+export * from './taxHealthScoreFactors';
+export * from './taxHealthScoreGrade';
 export * from './taxInput';
+export * from './taxpayerType';
 export * from './taxRegime';
 export * from './taxResult';
 export * from './taxResultRecommendedRegime';
 export * from './taxRules';
+export * from './taxRulesBodyCorporateRatesItem';
 export * from './taxRulesDeductions';
 export * from './taxRulesHraExemption';
 export * from './taxRulesInput';

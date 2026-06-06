@@ -14,4 +14,6 @@ export interface Deductions80 {
   sec80E?: number;
   sec80TTA?: number;
   sec80TTB?: number;
+  sec80EEA?: number;
+  sec80GG?: number;
 }

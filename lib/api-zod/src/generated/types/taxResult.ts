@@ -6,11 +6,18 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { RegimeTaxBreakdown } from './regimeTaxBreakdown';
+import type { TaxHealthScore } from './taxHealthScore';
+import type { TaxpayerType } from './taxpayerType';
 import type { TaxResultRecommendedRegime } from './taxResultRecommendedRegime';
 
 export interface TaxResult {
+  fiscalYear: string;
+  taxpayerType: TaxpayerType;
   oldRegime: RegimeTaxBreakdown;
   newRegime: RegimeTaxBreakdown;
   recommendedRegime: TaxResultRecommendedRegime;
   savings: number;
+  healthScore: TaxHealthScore;
+  marginalReliefApplied?: boolean;
+  hraExemptionAmount?: number;
 }

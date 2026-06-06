@@ -46,7 +46,11 @@ export function exportTaxReportPDF(result: TaxResult, input: TaxInput): void {
   setColor(doc, MUTED, "text");
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
-  doc.text(`FY 2024-25 / AY 2025-26   |   Generated on ${new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })}`, MARGIN, y);
+  const fy = result.fiscalYear ?? "2024-25";
+  const fyParts = fy.split("-");
+  const ay = fyParts.length === 2 ? `${fyParts[0].slice(0, 2)}${String(parseInt(fyParts[0]) + 1)}-${String(parseInt(fyParts[1]) + 1).slice(-2)}` : fy;
+  const taxpayerLabel = result.taxpayerType ? `  |  ${result.taxpayerType}` : "";
+  doc.text(`FY ${fy} / AY ${ay}${taxpayerLabel}   |   Generated on ${new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })}`, MARGIN, y);
   y += 8;
 
   // ── Regime recommendation banner ─────────────────────────────────────────────
@@ -259,5 +263,5 @@ export function exportTaxReportPDF(result: TaxResult, input: TaxInput): void {
     doc.text(`Page ${pg} of ${pageCount}`, W - MARGIN, footerY, { align: "right" });
   }
 
-  doc.save(`Tax_Report_FY2024-25_${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`Tax_Report_FY${result.fiscalYear ?? "2024-25"}_${new Date().toISOString().slice(0, 10)}.pdf`);
 }

@@ -1,40 +1,59 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
-import { formatINR, parseINR } from "@/lib/format";
-import { useGetTaxRules, useCalculateTax } from "@workspace/api-client-react";
-import { TaxInput, TaxResult } from "@workspace/api-client-react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useGetAvailableFiscalYears, useGetTaxRules, useCalculateTax, TaxInput, TaxResult, TaxpayerType, AgeCategory } from "@workspace/api-client-react";
 import { KnowledgeCenterModal } from "@/components/knowledge-modal";
+import { ConfigBar } from "@/components/config-bar";
+import { RegimeComparisonTable } from "@/components/regime-comparison-table";
+import { HealthScoreRing } from "@/components/health-score-ring";
+import { AmendmentAnalyzer } from "@/components/amendment-analyzer";
+import { exportTaxReportPDF } from "@/lib/pdf-export";
+import { exportTaxReportExcel } from "@/lib/excel-export";
+import { formatINR } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, AlertCircle, Info, Calculator, Download } from "lucide-react";
-import { exportTaxReportPDF } from "@/lib/pdf-export";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { AlertCircle, Download, FileSpreadsheet, Loader2, BookOpen, Calculator, Info, ShieldCheck, ChevronRight, TrendingDown, TrendingUp } from "lucide-react";
 
 const defaultTaxInput: TaxInput = {
+  taxpayerType: "Individual",
+  ageCategory: "BelowSixty",
+  fiscalYear: "2024-25",
   salary: { basic: 0, hra: 0, lta: 0, otherAllowances: 0, rentPaid: 0, isMetro: false },
   houseProperty: { annualRentReceived: 0, interestOnHomeLoan: 0, isLetOut: false },
-  capitalGains: { shortTermGains: 0, longTermGains: 0 },
-  business: { presumptiveIncome: 0 },
+  capitalGains: { shortTermGains: 0, longTermGains: 0, ltcgExemptLimit: 100000 },
+  business: { presumptiveIncome: 0, actualProfitLoss: 0 },
   otherSources: { interestIncome: 0, dividends: 0, otherIncome: 0 },
-  deductions: { sec80C: 0, sec80D: 0, sec80CCD1B: 0, sec80G: 0, sec80E: 0, sec80TTA: 0, sec80TTB: 0 }
+  deductions: { sec80C: 0, sec80D: 0, sec80CCD1B: 0, sec80G: 0, sec80E: 0, sec80TTA: 0, sec80TTB: 0, sec80EEA: 0, sec80GG: 0 }
 };
 
 export default function Dashboard() {
   const [taxInput, setTaxInput] = useState<TaxInput>(defaultTaxInput);
   const [taxResult, setTaxResult] = useState<TaxResult | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("salary");
+  const [activeMobileTab, setActiveMobileTab] = useState("income");
 
-  const { data: taxRules } = useGetTaxRules();
+  const { data: availableYears } = useGetAvailableFiscalYears();
+  const { data: taxRules } = useGetTaxRules(
+    { year: taxInput.fiscalYear }, 
+    { query: { enabled: !!taxInput.fiscalYear, queryKey: ["taxRules", taxInput.fiscalYear] } }
+  );
+  
   const calculateTax = useCalculateTax();
-
-  // Debounce API calls
-  const calcTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mutateFnRef = useRef(calculateTax.mutate);
   mutateFnRef.current = calculateTax.mutate;
+  const calcTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Set default year when loaded
+  useEffect(() => {
+    if (availableYears?.latest && taxInput.fiscalYear === "2024-25") {
+      setTaxInput(prev => ({ ...prev, fiscalYear: availableYears.latest }));
+    }
+  }, [availableYears]);
+
+  // Debounced API calculation
   useEffect(() => {
     if (calcTimeoutRef.current) clearTimeout(calcTimeoutRef.current);
     calcTimeoutRef.current = setTimeout(() => {
@@ -42,17 +61,46 @@ export default function Dashboard() {
         onSuccess: (res) => setTaxResult(res)
       });
     }, 300);
-    return () => { if (calcTimeoutRef.current !== null) clearTimeout(calcTimeoutRef.current); };
+    return () => { if (calcTimeoutRef.current) clearTimeout(calcTimeoutRef.current); };
   }, [taxInput]);
 
-  const updateField = (section: keyof TaxInput, field: string, value: any) => {
+  const updateConfig = useCallback((field: string, value: any) => {
+    setTaxInput(prev => ({ ...prev, [field]: value }));
+  }, []);
+
+  const updateField = useCallback((section: keyof TaxInput, field: string, value: any) => {
     setTaxInput(prev => ({
       ...prev,
       [section]: {
-        ...prev[section],
+        ...(prev[section] as any),
         [field]: value
       }
     }));
+  }, []);
+
+  const CurrencyInput = ({ label, section, field, hint, max }: { label: string, section: keyof TaxInput, field: string, hint?: string, max?: number }) => {
+    const val = (taxInput[section] as any)[field] as number;
+    return (
+      <div className="space-y-2">
+        <Label className="flex items-center justify-between text-sm font-medium">
+          <span>{label}</span>
+          {(hint || max) && <span className="text-[10px] text-muted-foreground ml-2">{max ? `Max ${formatINR(max)}` : hint}</span>}
+        </Label>
+        <div className="relative">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">₹</span>
+          <Input 
+            className="pl-8 bg-background border-border shadow-sm h-11 text-base sm:text-sm"
+            value={val || ""}
+            placeholder="0"
+            inputMode="numeric"
+            onChange={(e) => {
+              const v = e.target.value.replace(/[^0-9]/g, '');
+              updateField(section, field, v ? parseInt(v, 10) : 0);
+            }}
+          />
+        </div>
+      </div>
+    );
   };
 
   const navItems = [
@@ -61,322 +109,324 @@ export default function Dashboard() {
     { id: "capitalGains", label: "Capital Gains" },
     { id: "business", label: "Business/Profession" },
     { id: "otherSources", label: "Other Sources" },
-    { id: "deductions", label: "Deductions (Chapter VI-A)" },
   ];
 
   const scrollToSection = (id: string) => {
-    setActiveSection(id);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const CurrencyInput = ({ label, value, onChange, hint }: { label: string, value: number | undefined, onChange: (v: number) => void, hint?: string }) => (
-    <div className="space-y-2">
-      <Label className="flex items-center justify-between">
-        <span>{label}</span>
-        {hint && <span className="text-[10px] text-muted-foreground ml-2">{hint}</span>}
-      </Label>
-      <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
-        <Input 
-          className="pl-7"
-          value={value ? value.toString() : ""}
-          onChange={(e) => {
-            const v = e.target.value.replace(/[^0-9]/g, '');
-            onChange(v ? parseInt(v, 10) : 0);
-          }}
-          onBlur={(e) => {
-            if (!e.target.value) onChange(0);
-          }}
-        />
-      </div>
+  const IncomeContent = () => (
+    <div className="space-y-6 pb-24 md:pb-8">
+      <Card id="salary" className="scroll-mt-36 shadow-sm border-t-2 border-t-primary">
+        <CardHeader className="pb-3 border-b bg-muted/20">
+          <CardTitle className="text-base flex items-center gap-2">Salary Income</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5">
+          <CurrencyInput section="salary" field="basic" label="Basic Salary" />
+          <CurrencyInput section="salary" field="hra" label="HRA Received" />
+          <CurrencyInput section="salary" field="lta" label="LTA" />
+          <CurrencyInput section="salary" field="otherAllowances" label="Other Allowances" />
+          <CurrencyInput section="salary" field="rentPaid" label="Rent Paid" hint="For HRA Calc" />
+          <div className="flex items-center space-x-3 pt-8 sm:pt-0 sm:mt-8">
+            <Switch id="metro" checked={taxInput.salary.isMetro} onCheckedChange={(v) => updateField('salary', 'isMetro', v)} />
+            <Label htmlFor="metro" className="font-medium cursor-pointer">Living in Metro City?</Label>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card id="houseProperty" className="scroll-mt-36 shadow-sm">
+        <CardHeader className="pb-3 border-b bg-muted/20">
+          <CardTitle className="text-base">House Property</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5">
+          <CurrencyInput section="houseProperty" field="annualRentReceived" label="Annual Rent Received" />
+          <CurrencyInput section="houseProperty" field="interestOnHomeLoan" label="Interest on Home Loan" />
+          <div className="flex items-center space-x-3 pt-8 sm:pt-0 sm:mt-8">
+            <Switch id="letout" checked={taxInput.houseProperty.isLetOut} onCheckedChange={(v) => updateField('houseProperty', 'isLetOut', v)} />
+            <Label htmlFor="letout" className="font-medium cursor-pointer">Is Property Let Out?</Label>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card id="capitalGains" className="scroll-mt-36 shadow-sm">
+        <CardHeader className="pb-3 border-b bg-muted/20">
+          <CardTitle className="text-base">Capital Gains</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5">
+          <CurrencyInput section="capitalGains" field="shortTermGains" label="Short Term (STCG)" />
+          <CurrencyInput section="capitalGains" field="longTermGains" label="Long Term (LTCG)" />
+          <CurrencyInput section="capitalGains" field="ltcgExemptLimit" label="LTCG Exemption Limit" hint="Default ₹1L/1.25L" />
+        </CardContent>
+      </Card>
+
+      <Card id="business" className="scroll-mt-36 shadow-sm">
+        <CardHeader className="pb-3 border-b bg-muted/20">
+          <CardTitle className="text-base">Business / Profession</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5">
+          <CurrencyInput section="business" field="presumptiveIncome" label="Presumptive Income (44AD/ADA)" />
+          <CurrencyInput section="business" field="actualProfitLoss" label="Actual Profit/Loss" />
+        </CardContent>
+      </Card>
+
+      <Card id="otherSources" className="scroll-mt-36 shadow-sm">
+        <CardHeader className="pb-3 border-b bg-muted/20">
+          <CardTitle className="text-base">Other Sources</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5">
+          <CurrencyInput section="otherSources" field="interestIncome" label="Interest Income" />
+          <CurrencyInput section="otherSources" field="dividends" label="Dividends" />
+          <CurrencyInput section="otherSources" field="otherIncome" label="Other Income" />
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const DeductionsContent = () => (
+    <div className="space-y-6 pb-24 md:pb-8">
+      <Card id="deductions" className="shadow-sm border-t-2 border-t-secondary">
+        <CardHeader className="pb-3 border-b bg-muted/20">
+          <CardTitle className="text-base">Chapter VI-A Deductions</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5">
+          <CurrencyInput section="deductions" field="sec80C" label="80C (ELSS/PPF/LIC)" max={taxRules?.deductions?.sec80C?.limit || 150000} />
+          <CurrencyInput section="deductions" field="sec80D" label="80D (Health Insurance)" max={taxRules?.deductions?.sec80D?.limit || 25000} />
+          <CurrencyInput section="deductions" field="sec80CCD1B" label="80CCD(1B) (NPS)" max={50000} />
+          <CurrencyInput section="deductions" field="sec80G" label="80G (Donations)" hint="No limit" />
+          <CurrencyInput section="deductions" field="sec80E" label="80E (Ed Loan Interest)" hint="No limit" />
+          <CurrencyInput section="deductions" field="sec80TTA" label="80TTA (Savings Interest)" />
+          <CurrencyInput section="deductions" field="sec80TTB" label="80TTB (Senior FD)" />
+          <CurrencyInput section="deductions" field="sec80EEA" label="80EEA (Affordable Housing)" />
+          <CurrencyInput section="deductions" field="sec80GG" label="80GG (Rent no HRA)" />
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const ResultsContent = () => (
+    <div className="space-y-6 pb-24 md:pb-8">
+      {taxResult ? (
+        <>
+          {taxInput.taxpayerType === "Individual" || taxInput.taxpayerType === "HUF" ? (
+            <div className="flex flex-col sm:flex-row gap-3 w-full mb-6">
+              <Button onClick={() => exportTaxReportPDF(taxResult, taxInput)} className="flex-1 h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold" data-testid="btn-export-pdf">
+                <Download className="w-4 h-4 mr-2" /> Export PDF Report
+              </Button>
+              <Button onClick={() => exportTaxReportExcel(taxResult, taxInput)} variant="outline" className="flex-1 h-12 border-primary text-primary hover:bg-primary/5 font-semibold" data-testid="btn-export-excel">
+                <FileSpreadsheet className="w-4 h-4 mr-2" /> Export Excel
+              </Button>
+            </div>
+          ) : null}
+
+          {taxInput.taxpayerType === "Individual" || taxInput.taxpayerType === "HUF" ? (
+            <RegimeComparisonTable result={taxResult} />
+          ) : (
+            <Card className="shadow-sm">
+              <CardHeader>
+                <CardTitle>Tax Computation</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                <div className="flex justify-between border-b pb-2"><span className="text-muted-foreground">Gross Income</span><span className="font-medium">{formatINR(taxResult.oldRegime.grossIncome)}</span></div>
+                <div className="flex justify-between border-b pb-2"><span className="text-muted-foreground">Total Deductions</span><span className="font-medium">{formatINR(taxResult.oldRegime.totalDeductions)}</span></div>
+                <div className="flex justify-between border-b pb-2"><span className="text-muted-foreground">Taxable Income</span><span className="font-medium">{formatINR(taxResult.oldRegime.taxableIncome)}</span></div>
+                <div className="flex justify-between border-b pb-2"><span className="text-muted-foreground">Tax Before Surcharge</span><span className="font-medium">{formatINR(taxResult.oldRegime.taxBeforeRebate)}</span></div>
+                <div className="flex justify-between border-b pb-2"><span className="text-muted-foreground">Surcharge & Cess</span><span className="font-medium">{formatINR(taxResult.oldRegime.surcharge + taxResult.oldRegime.cess)}</span></div>
+                <div className="flex justify-between pt-2 text-base font-bold"><span className="text-foreground">Total Tax Liability</span><span className="text-primary">{formatINR(taxResult.oldRegime.totalTax)}</span></div>
+              </CardContent>
+            </Card>
+          )}
+
+          {taxResult.hraExemptionAmount && taxResult.hraExemptionAmount > 0 ? (
+             <Card className="shadow-sm bg-muted/10 border-dashed">
+             <CardHeader className="pb-2">
+               <CardTitle className="text-sm">HRA Exemption Breakdown</CardTitle>
+             </CardHeader>
+             <CardContent className="text-sm space-y-2">
+               <div className="flex justify-between"><span>HRA Received</span> <span className="font-medium">{formatINR(taxInput.salary?.hra ?? 0)}</span></div>
+               <div className="flex justify-between"><span>Rent Paid - 10% Basic</span> <span className="font-medium">{formatINR(Math.max(0, (taxInput.salary?.rentPaid ?? 0) - ((taxInput.salary?.basic ?? 0) * 0.1)))}</span></div>
+               <div className="flex justify-between"><span>{taxInput.salary?.isMetro ? "50%" : "40%"} of Basic</span> <span className="font-medium">{formatINR((taxInput.salary?.basic ?? 0) * (taxInput.salary?.isMetro ? 0.5 : 0.4))}</span></div>
+               <div className="flex justify-between pt-2 border-t font-semibold text-green-600 dark:text-green-500">
+                 <span>Exemption Applied (Least of above)</span>
+                 <span>{formatINR(taxResult.hraExemptionAmount)}</span>
+               </div>
+             </CardContent>
+           </Card>
+          ) : null}
+
+          {/* Mobile-only tips showing in Results tab */}
+          <div className="md:hidden space-y-4 pt-4">
+             <h3 className="text-lg font-bold text-foreground">Tax Health & Tips</h3>
+             <HealthScoreRing score={taxResult.healthScore.score} grade={taxResult.healthScore.grade} />
+             <div className="bg-card border rounded-lg p-4 space-y-3">
+               {taxResult.healthScore.tips.map((tip, i) => (
+                 <div key={i} className="flex gap-2 items-start text-sm">
+                   <ShieldCheck className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
+                   <p className="text-muted-foreground">{tip}</p>
+                 </div>
+               ))}
+             </div>
+          </div>
+        </>
+      ) : (
+        <div className="flex justify-center p-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+      )}
     </div>
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-40 w-full border-b bg-card/80 backdrop-blur supports-[backdrop-filter]:bg-card/60 shadow-sm">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl" aria-hidden="true">🇮🇳</span>
-            <h1 className="text-lg font-bold tracking-tight text-primary">Shivansh Personal Income Tax Calculator 2026</h1>
+    <div className="min-h-[100dvh] flex flex-col bg-background selection:bg-primary/20">
+      <header className="sticky top-0 z-40 w-full border-b bg-background shadow-sm">
+        <div className="w-full flex h-16 items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-md bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-sm">
+              <Calculator className="w-5 h-5 text-white" />
+            </div>
+            <h1 className="text-lg font-bold tracking-tight text-foreground hidden sm:block">Shivansh Income Tax Calculator 2026</h1>
+            <h1 className="text-lg font-bold tracking-tight text-foreground sm:hidden">Tax Calc 2026</h1>
           </div>
-          <Button onClick={() => setIsModalOpen(true)} variant="outline" className="font-semibold text-secondary-foreground bg-secondary hover:bg-secondary/90 border-transparent">
-            $$ 🔄 Update Knowledge Center $$
+          <Button onClick={() => setIsModalOpen(true)} variant="outline" size="sm" className="font-semibold text-xs border-primary/30 text-primary hover:bg-primary/10">
+            <BookOpen className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Knowledge Center</span>
           </Button>
         </div>
       </header>
 
-      <div className="flex-1 container mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 p-4">
+      <ConfigBar 
+        taxpayerType={taxInput.taxpayerType!}
+        ageCategory={taxInput.ageCategory!}
+        fiscalYear={taxInput.fiscalYear!}
+        bodyCorporateRateIndex={taxInput.bodyCorporateRateIndex}
+        availableYears={availableYears}
+        onUpdate={updateConfig}
+      />
+
+      <div className="flex-1 w-full max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-12 md:gap-6 lg:gap-8 p-4 sm:p-6 lg:p-8">
         
-        {/* Left Nav */}
-        <aside className="hidden md:block md:col-span-3 lg:col-span-2 py-4">
-          <nav className="sticky top-24 space-y-1">
-            <h3 className="mb-4 px-2 text-sm font-semibold tracking-tight text-muted-foreground uppercase">Income Heads</h3>
+        {/* Desktop Left Nav */}
+        <aside className="hidden md:block md:col-span-3 xl:col-span-2 py-2">
+          <nav className="sticky top-36 space-y-1 bg-card rounded-xl border p-2 shadow-sm">
+            <h3 className="mb-3 px-3 pt-2 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">Income Sections</h3>
             {navItems.map(item => (
               <button
                 key={item.id}
                 onClick={() => scrollToSection(item.id)}
-                className={`w-full flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  activeSection === item.id 
-                    ? 'bg-primary/10 text-primary' 
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                }`}
+                className="w-full flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-all text-muted-foreground hover:bg-muted hover:text-foreground hover:translate-x-1"
               >
                 {item.label}
+                <ChevronRight className="w-3 h-3 opacity-50" />
               </button>
             ))}
+            <div className="my-2 border-t mx-2" />
+            <button
+                onClick={() => scrollToSection("deductions")}
+                className="w-full flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-all text-secondary hover:bg-secondary/10 hover:translate-x-1"
+              >
+                Deductions (80C...)
+                <ChevronRight className="w-3 h-3 opacity-50" />
+            </button>
           </nav>
         </aside>
 
-        {/* Center Content */}
-        <main className="md:col-span-6 lg:col-span-7 py-4 space-y-8 pb-32">
-          
-          <Card id="salary" className="scroll-mt-24 shadow-sm border-t-4 border-t-primary/50">
-            <CardHeader>
-              <CardTitle>Salary Income</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <CurrencyInput label="Basic Salary" value={taxInput.salary.basic} onChange={(v) => updateField('salary', 'basic', v)} />
-              <CurrencyInput label="HRA Received" value={taxInput.salary.hra} onChange={(v) => updateField('salary', 'hra', v)} />
-              <CurrencyInput label="LTA" value={taxInput.salary.lta} onChange={(v) => updateField('salary', 'lta', v)} />
-              <CurrencyInput label="Other Allowances" value={taxInput.salary.otherAllowances} onChange={(v) => updateField('salary', 'otherAllowances', v)} />
-              <CurrencyInput label="Rent Paid" value={taxInput.salary.rentPaid} onChange={(v) => updateField('salary', 'rentPaid', v)} hint="(for HRA Calc)" />
-              <div className="flex items-center space-x-2 pt-8">
-                <Switch id="metro" checked={taxInput.salary.isMetro} onCheckedChange={(v) => updateField('salary', 'isMetro', v)} />
-                <Label htmlFor="metro">Living in Metro City?</Label>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Desktop Main Content / Mobile Tabs Content */}
+        <main className="md:col-span-6 xl:col-span-7">
+          <div className="hidden md:block space-y-8 pb-12">
+            <IncomeContent />
+            <DeductionsContent />
+            <ResultsContent />
+            <AmendmentAnalyzer availableYears={availableYears} baseInput={taxInput} />
+          </div>
 
-          <Card id="houseProperty" className="scroll-mt-24 shadow-sm">
-            <CardHeader>
-              <CardTitle>House Property</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <CurrencyInput label="Annual Rent Received" value={taxInput.houseProperty.annualRentReceived} onChange={(v) => updateField('houseProperty', 'annualRentReceived', v)} />
-              <CurrencyInput label="Interest on Home Loan" value={taxInput.houseProperty.interestOnHomeLoan} onChange={(v) => updateField('houseProperty', 'interestOnHomeLoan', v)} />
-              <div className="flex items-center space-x-2 pt-8">
-                <Switch id="letout" checked={taxInput.houseProperty.isLetOut} onCheckedChange={(v) => updateField('houseProperty', 'isLetOut', v)} />
-                <Label htmlFor="letout">Is Property Let Out?</Label>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card id="capitalGains" className="scroll-mt-24 shadow-sm">
-            <CardHeader>
-              <CardTitle>Capital Gains</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <CurrencyInput label="Short Term (STCG)" value={taxInput.capitalGains.shortTermGains} onChange={(v) => updateField('capitalGains', 'shortTermGains', v)} />
-              <CurrencyInput label="Long Term (LTCG)" value={taxInput.capitalGains.longTermGains} onChange={(v) => updateField('capitalGains', 'longTermGains', v)} />
-            </CardContent>
-          </Card>
-
-          <Card id="business" className="scroll-mt-24 shadow-sm">
-            <CardHeader>
-              <CardTitle>Business / Profession</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <CurrencyInput label="Presumptive Income (44AD/ADA)" value={taxInput.business.presumptiveIncome} onChange={(v) => updateField('business', 'presumptiveIncome', v)} />
-            </CardContent>
-          </Card>
-
-          <Card id="otherSources" className="scroll-mt-24 shadow-sm">
-            <CardHeader>
-              <CardTitle>Other Sources</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <CurrencyInput label="Interest Income" value={taxInput.otherSources.interestIncome} onChange={(v) => updateField('otherSources', 'interestIncome', v)} />
-              <CurrencyInput label="Dividends" value={taxInput.otherSources.dividends} onChange={(v) => updateField('otherSources', 'dividends', v)} />
-              <CurrencyInput label="Other Income" value={taxInput.otherSources.otherIncome} onChange={(v) => updateField('otherSources', 'otherIncome', v)} />
-            </CardContent>
-          </Card>
-
-          <Card id="deductions" className="scroll-mt-24 shadow-sm border-t-4 border-t-secondary/50">
-            <CardHeader>
-              <CardTitle>Deductions (Chapter VI-A)</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <CurrencyInput label="80C (ELSS/PPF/LIC)" value={taxInput.deductions.sec80C} onChange={(v) => updateField('deductions', 'sec80C', v)} hint={taxRules?.deductions?.sec80C?.limit ? `Max ${formatINR(taxRules.deductions.sec80C.limit)}` : ""} />
-              <CurrencyInput label="80D (Health Insurance)" value={taxInput.deductions.sec80D} onChange={(v) => updateField('deductions', 'sec80D', v)} />
-              <CurrencyInput label="80CCD(1B) (NPS)" value={taxInput.deductions.sec80CCD1B} onChange={(v) => updateField('deductions', 'sec80CCD1B', v)} hint="Max ₹50,000" />
-              <CurrencyInput label="80G (Donations)" value={taxInput.deductions.sec80G} onChange={(v) => updateField('deductions', 'sec80G', v)} />
-              <CurrencyInput label="80E (Ed Loan Interest)" value={taxInput.deductions.sec80E} onChange={(v) => updateField('deductions', 'sec80E', v)} />
-              <CurrencyInput label="80TTA/TTB (Savings)" value={taxInput.deductions.sec80TTA} onChange={(v) => updateField('deductions', 'sec80TTA', v)} />
-            </CardContent>
-          </Card>
-
-          {/* Comparison Table */}
-          <Card className="mt-12 overflow-hidden shadow-md">
-            <CardHeader className="bg-muted/50 border-b">
-              <CardTitle className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2">
-                  <Calculator className="w-5 h-5 text-primary" />
-                  Tax Comparison
-                </span>
-                {taxResult && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => exportTaxReportPDF(taxResult, taxInput)}
-                    data-testid="button-export-pdf"
-                    className="flex items-center gap-1.5 text-xs font-semibold border-primary/30 text-primary hover:bg-primary/5"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    Export PDF
-                  </Button>
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              {calculateTax.isPending && !taxResult && (
-                <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-              )}
-              {taxResult && (
-                <div className="w-full overflow-x-auto">
-                  <table className="w-full text-sm text-left">
-                    <thead className="bg-muted text-muted-foreground uppercase text-xs">
-                      <tr>
-                        <th className="px-6 py-4 font-semibold">Component</th>
-                        <th className="px-6 py-4 font-semibold text-right">Old Regime</th>
-                        <th className="px-6 py-4 font-semibold text-right">New Regime</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                      <tr>
-                        <td className="px-6 py-3">Gross Income</td>
-                        <td className="px-6 py-3 text-right">{formatINR(taxResult.oldRegime.grossIncome)}</td>
-                        <td className="px-6 py-3 text-right">{formatINR(taxResult.newRegime.grossIncome)}</td>
-                      </tr>
-                      <tr>
-                        <td className="px-6 py-3">Standard Deduction</td>
-                        <td className="px-6 py-3 text-right text-secondary">{formatINR(taxResult.oldRegime.totalDeductions > 0 ? 50000 : 0)}</td>
-                        <td className="px-6 py-3 text-right text-secondary">{formatINR(taxResult.newRegime.totalDeductions)}</td>
-                      </tr>
-                      <tr>
-                        <td className="px-6 py-3">Total Deductions</td>
-                        <td className="px-6 py-3 text-right text-secondary">{formatINR(taxResult.oldRegime.totalDeductions)}</td>
-                        <td className="px-6 py-3 text-right text-muted-foreground">-</td>
-                      </tr>
-                      <tr className="bg-muted/20 font-medium">
-                        <td className="px-6 py-3">Taxable Income</td>
-                        <td className="px-6 py-3 text-right">{formatINR(taxResult.oldRegime.taxableIncome)}</td>
-                        <td className="px-6 py-3 text-right">{formatINR(taxResult.newRegime.taxableIncome)}</td>
-                      </tr>
-                      <tr>
-                        <td className="px-6 py-3">Tax Before Rebate</td>
-                        <td className="px-6 py-3 text-right">{formatINR(taxResult.oldRegime.taxBeforeRebate)}</td>
-                        <td className="px-6 py-3 text-right">{formatINR(taxResult.newRegime.taxBeforeRebate)}</td>
-                      </tr>
-                      <tr>
-                        <td className="px-6 py-3">87A Rebate</td>
-                        <td className="px-6 py-3 text-right text-secondary">{formatINR(taxResult.oldRegime.rebate87A)}</td>
-                        <td className="px-6 py-3 text-right text-secondary">{formatINR(taxResult.newRegime.rebate87A)}</td>
-                      </tr>
-                      <tr>
-                        <td className="px-6 py-3">Surcharge & Cess</td>
-                        <td className="px-6 py-3 text-right">{formatINR(taxResult.oldRegime.surcharge + taxResult.oldRegime.cess)}</td>
-                        <td className="px-6 py-3 text-right">{formatINR(taxResult.newRegime.surcharge + taxResult.newRegime.cess)}</td>
-                      </tr>
-                      <tr className="text-base">
-                        <td className="px-6 py-4 font-bold">Total Tax Liability</td>
-                        <td className={`px-6 py-4 font-bold text-right ${taxResult.recommendedRegime === 'old' ? 'text-secondary bg-secondary/10' : ''}`}>
-                          {formatINR(taxResult.oldRegime.totalTax)}
-                        </td>
-                        <td className={`px-6 py-4 font-bold text-right ${taxResult.recommendedRegime === 'new' ? 'text-secondary bg-secondary/10' : ''}`}>
-                          {formatINR(taxResult.newRegime.totalTax)}
-                        </td>
-                      </tr>
-                      <tr className="text-xs text-muted-foreground bg-muted/10">
-                        <td className="px-6 py-2">Effective Tax Rate</td>
-                        <td className="px-6 py-2 text-right">{(taxResult.oldRegime.effectiveRate * 100).toFixed(1)}%</td>
-                        <td className="px-6 py-2 text-right">{(taxResult.newRegime.effectiveRate * 100).toFixed(1)}%</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <div className="md:hidden">
+            <Tabs value={activeMobileTab} onValueChange={setActiveMobileTab} className="w-full">
+              <TabsContent value="income" className="mt-0 outline-none"><IncomeContent /></TabsContent>
+              <TabsContent value="deductions" className="mt-0 outline-none"><DeductionsContent /></TabsContent>
+              <TabsContent value="results" className="mt-0 outline-none"><ResultsContent /></TabsContent>
+              <TabsContent value="more" className="mt-0 outline-none">
+                <AmendmentAnalyzer availableYears={availableYears} baseInput={taxInput} />
+              </TabsContent>
+            </Tabs>
+          </div>
         </main>
 
-        {/* Right Sidebar */}
-        <aside className="md:col-span-3 lg:col-span-3 py-4 space-y-6">
-          <div className="sticky top-24 space-y-6">
-            
-            {taxResult && (
-              <Card className="border-secondary shadow-md overflow-hidden relative">
-                <div className="absolute top-0 left-0 w-full h-1 bg-secondary"></div>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Recommendation</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className="text-3xl font-black text-secondary uppercase tracking-tight">
+        {/* Desktop Right Sidebar */}
+        <aside className="hidden md:block md:col-span-3 xl:col-span-3 py-2">
+          <div className="sticky top-36 space-y-6">
+            {(taxInput.taxpayerType === "Individual" || taxInput.taxpayerType === "HUF") && taxResult && (
+              <Card className="border-border shadow-md overflow-hidden relative bg-card">
+                <div className={`absolute top-0 left-0 w-full h-1.5 ${taxResult.recommendedRegime === 'new' ? 'bg-green-500' : 'bg-primary'}`}></div>
+                <CardContent className="pt-6 pb-5">
+                  <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">Recommendation</div>
+                  <div className="flex items-baseline gap-2 mb-3">
+                    <span className={`text-3xl font-black uppercase tracking-tight ${taxResult.recommendedRegime === 'new' ? 'text-green-600 dark:text-green-400' : 'text-primary'}`}>
                       {taxResult.recommendedRegime}
                     </span>
-                    <span className="text-lg font-medium text-foreground">Regime</span>
+                    <span className="text-sm font-semibold text-muted-foreground">Regime</span>
                   </div>
                   {taxResult.savings > 0 && (
-                    <p className="text-sm font-medium text-secondary bg-secondary/10 px-3 py-1.5 rounded-md inline-block">
+                    <div className="bg-green-500/10 text-green-700 dark:text-green-400 text-sm font-bold px-3 py-2 rounded-md inline-flex items-center gap-1.5">
+                      <TrendingDown className="w-4 h-4" />
                       Saves {formatINR(taxResult.savings)}
-                    </p>
+                    </div>
                   )}
                 </CardContent>
               </Card>
             )}
 
-            <Card>
-              <CardHeader className="pb-3 border-b">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Info className="w-4 h-4 text-primary" />
-                  Tax Planning Tips
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-4 space-y-4 text-sm">
-                {(!taxInput.deductions.sec80C || taxInput.deductions.sec80C < 150000) && (
-                  <div className="flex gap-2 items-start">
-                    <span>💡</span>
-                    <p>Invest <span className="font-semibold">{formatINR(150000 - (taxInput.deductions.sec80C || 0))}</span> more in ELSS/PPF/EPF to maximize 80C limit.</p>
+            {taxResult && (
+              <Card className="shadow-sm border bg-card">
+                <CardHeader className="pb-2 border-b bg-muted/20">
+                  <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase tracking-wide">
+                    <ShieldCheck className="w-4 h-4 text-secondary" />
+                    Tax Health
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-6 space-y-6">
+                  <HealthScoreRing score={taxResult.healthScore.score} grade={taxResult.healthScore.grade} />
+                  
+                  <div className="space-y-3">
+                    {taxResult.healthScore.tips.map((tip, i) => (
+                      <div key={i} className="flex gap-2.5 items-start text-sm bg-muted/30 p-3 rounded-md border border-border/50">
+                        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                        <span className="text-muted-foreground leading-relaxed">{tip}</span>
+                      </div>
+                    ))}
                   </div>
-                )}
-                {(!taxInput.deductions.sec80CCD1B || taxInput.deductions.sec80CCD1B < 50000) && (
-                  <div className="flex gap-2 items-start">
-                    <span>💡</span>
-                    <p>Invest <span className="font-semibold">{formatINR(50000 - (taxInput.deductions.sec80CCD1B || 0))}</span> in NPS (80CCD(1B)) for additional deduction.</p>
-                  </div>
-                )}
-                {(!taxInput.deductions.sec80D || taxInput.deductions.sec80D === 0) && (
-                  <div className="flex gap-2 items-start">
-                    <span>💡</span>
-                    <p>Buy health insurance to claim 80D deduction up to ₹25,000 (₹50,000 for seniors).</p>
-                  </div>
-                )}
-                {(taxInput.salary?.hra ?? 0) > 0 && (taxInput.salary?.rentPaid ?? 0) === 0 && (
-                  <div className="flex gap-2 items-start">
-                    <AlertCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    <p>You receive HRA but haven't entered Rent Paid. Enter rent to claim exemption.</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            )}
 
-            <Alert className="bg-primary/5 border-primary/20">
-              <AlertCircle className="h-4 w-4 text-primary" />
-              <AlertTitle className="text-primary font-semibold">Note on New Regime</AlertTitle>
-              <AlertDescription className="text-xs text-muted-foreground mt-1">
-                New regime offers lower rates but removes most Chapter VI-A deductions. It's usually beneficial if your total deductions are less than ₹3.75L.
-              </AlertDescription>
-            </Alert>
+            {taxResult?.marginalReliefApplied && (
+              <div className="bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-semibold px-4 py-3 rounded-md border border-amber-500/20 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                Marginal Relief applied to restrict tax liability near surcharge threshold.
+              </div>
+            )}
           </div>
         </aside>
 
       </div>
 
-      <footer className="w-full border-t py-6 bg-card text-center text-sm text-muted-foreground">
-        Copyright ©️ By Shivansh Mishra
-      </footer>
+      {/* Mobile Bottom Tab Bar */}
+      <div className="md:hidden fixed bottom-0 left-0 w-full bg-background border-t border-border flex justify-around items-center p-2 pb-safe z-50 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+        {[
+          { id: "income", label: "Income", icon: Calculator },
+          { id: "deductions", label: "Deductions", icon: ShieldCheck },
+          { id: "results", label: "Results", icon: FileSpreadsheet },
+          { id: "more", label: "More", icon: TrendingUp },
+        ].map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => {
+              setActiveMobileTab(tab.id);
+              window.scrollTo(0,0);
+            }}
+            className={`flex flex-col items-center justify-center w-full py-1 min-h-[44px] ${activeMobileTab === tab.id ? "text-primary" : "text-muted-foreground"}`}
+          >
+            <tab.icon className={`w-5 h-5 mb-1 ${activeMobileTab === tab.id ? "fill-primary/20" : ""}`} />
+            <span className="text-[10px] font-semibold tracking-wide">{tab.label}</span>
+          </button>
+        ))}
+      </div>
 
       <KnowledgeCenterModal open={isModalOpen} onOpenChange={setIsModalOpen} />
     </div>

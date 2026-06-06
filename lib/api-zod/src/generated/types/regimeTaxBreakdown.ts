@@ -5,7 +5,7 @@
  * Shivansh Personal Income Tax Calculator 2026 API
  * OpenAPI spec version: 0.1.0
  */
-import type { RegimeTaxBreakdownSlabBreakdownItem } from './regimeTaxBreakdownSlabBreakdownItem';
+import type { SlabBreakdownItem } from './slabBreakdownItem';
 
 export interface RegimeTaxBreakdown {
   grossIncome: number;
@@ -15,8 +15,9 @@ export interface RegimeTaxBreakdown {
   rebate87A: number;
   taxAfterRebate: number;
   surcharge: number;
+  marginalRelief: number;
   cess: number;
   totalTax: number;
   effectiveRate: number;
-  slabBreakdown?: RegimeTaxBreakdownSlabBreakdownItem[];
+  slabBreakdown?: SlabBreakdownItem[];
 }

@@ -9,6 +9,4 @@
 export type TaxRulesHraExemption = {
   metroSalaryPercent?: number;
   nonMetroSalaryPercent?: number;
-  actualHraReceived?: string;
-  excessRentOverSalary?: string;
 };

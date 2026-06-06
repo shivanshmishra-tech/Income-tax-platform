@@ -11,4 +11,5 @@ export interface SurchargeRate {
   /** @nullable */
   to: number | null;
   rate: number;
+  label?: string;
 }

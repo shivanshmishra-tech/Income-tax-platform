@@ -5,18 +5,26 @@
  * Shivansh Personal Income Tax Calculator 2026 API
  * OpenAPI spec version: 0.1.0
  */
+import type { AgeCategory } from './ageCategory';
 import type { BusinessIncome } from './businessIncome';
 import type { CapitalGainsIncome } from './capitalGainsIncome';
 import type { Deductions80 } from './deductions80';
 import type { HousePropertyIncome } from './housePropertyIncome';
 import type { OtherSourcesIncome } from './otherSourcesIncome';
 import type { SalaryIncome } from './salaryIncome';
+import type { TaxpayerType } from './taxpayerType';
 
 export interface TaxInput {
+  taxpayerType?: TaxpayerType;
+  ageCategory?: AgeCategory;
+  /** Fiscal year e.g. 2024-25 */
+  fiscalYear?: string;
   salary: SalaryIncome;
   houseProperty: HousePropertyIncome;
   capitalGains: CapitalGainsIncome;
   business: BusinessIncome;
   otherSources: OtherSourcesIncome;
   deductions: Deductions80;
+  /** Index into bodyCorporateRates array for body corporate taxpayers */
+  bodyCorporateRateIndex?: number;
 }

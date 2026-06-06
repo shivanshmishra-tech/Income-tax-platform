@@ -7,6 +7,8 @@
  */
 
 export interface Deduction {
-  limit: number;
+  /** @nullable */
+  limit: number | null;
+  limitSeniorCitizen?: number;
   description: string;
 }

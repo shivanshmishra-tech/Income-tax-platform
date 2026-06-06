@@ -9,6 +9,31 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface FiscalYearList {
+  years: string[];
+  latest: string;
+}
+
+export type TaxpayerType = typeof TaxpayerType[keyof typeof TaxpayerType];
+
+
+export const TaxpayerType = {
+  Individual: 'Individual',
+  HUF: 'HUF',
+  Firm: 'Firm',
+  LLP: 'LLP',
+  BodyCorporate: 'BodyCorporate',
+} as const;
+
+export type AgeCategory = typeof AgeCategory[keyof typeof AgeCategory];
+
+
+export const AgeCategory = {
+  BelowSixty: 'BelowSixty',
+  SeniorCitizen: 'SeniorCitizen',
+  SuperSenior: 'SuperSenior',
+} as const;
+
 export interface TaxSlab {
   from: number;
   /** @nullable */
@@ -22,27 +47,43 @@ export interface SurchargeRate {
   /** @nullable */
   to: number | null;
   rate: number;
+  label?: string;
 }
 
 export interface Deduction {
-  limit: number;
+  /** @nullable */
+  limit: number | null;
+  limitSeniorCitizen?: number;
   description: string;
 }
 
 export interface TaxRegime {
   slabs: TaxSlab[];
+  seniorSlabs?: TaxSlab[];
+  superSeniorSlabs?: TaxSlab[];
   standardDeduction: number;
   rebate87ALimit: number;
   rebate87AAmount: number;
 }
+
+export interface FlatRateTax {
+  rate: number;
+  surchargeRate: number;
+  description: string;
+}
+
+export type TaxRulesBodyCorporateRatesItem = {
+  label: string;
+  rate: number;
+  surchargeRate: number;
+  condition: string;
+};
 
 export type TaxRulesDeductions = {[key: string]: Deduction};
 
 export type TaxRulesHraExemption = {
   metroSalaryPercent?: number;
   nonMetroSalaryPercent?: number;
-  actualHraReceived?: string;
-  excessRentOverSalary?: string;
 };
 
 export interface TaxRules {
@@ -50,8 +91,11 @@ export interface TaxRules {
   assessmentYear: string;
   cessRate: number;
   surchargeRates: SurchargeRate[];
+  newRegimeSurchargeCapAt25?: number;
   oldRegime: TaxRegime;
   newRegime: TaxRegime;
+  firmLLPRate?: FlatRateTax;
+  bodyCorporateRates?: TaxRulesBodyCorporateRatesItem[];
   deductions: TaxRulesDeductions;
   hraExemption?: TaxRulesHraExemption;
 }
@@ -86,10 +130,13 @@ export interface HousePropertyIncome {
 export interface CapitalGainsIncome {
   shortTermGains?: number;
   longTermGains?: number;
+  stcgSpecialRate?: number;
+  ltcgExemptLimit?: number;
 }
 
 export interface BusinessIncome {
   presumptiveIncome?: number;
+  actualProfitLoss?: number;
 }
 
 export interface OtherSourcesIncome {
@@ -106,23 +153,57 @@ export interface Deductions80 {
   sec80E?: number;
   sec80TTA?: number;
   sec80TTB?: number;
+  sec80EEA?: number;
+  sec80GG?: number;
 }
 
 export interface TaxInput {
+  taxpayerType?: TaxpayerType;
+  ageCategory?: AgeCategory;
+  /** Fiscal year e.g. 2024-25 */
+  fiscalYear?: string;
   salary: SalaryIncome;
   houseProperty: HousePropertyIncome;
   capitalGains: CapitalGainsIncome;
   business: BusinessIncome;
   otherSources: OtherSourcesIncome;
   deductions: Deductions80;
+  /** Index into bodyCorporateRates array for body corporate taxpayers */
+  bodyCorporateRateIndex?: number;
 }
 
-export type RegimeTaxBreakdownSlabBreakdownItem = {
+export type TaxHealthScoreGrade = typeof TaxHealthScoreGrade[keyof typeof TaxHealthScoreGrade];
+
+
+export const TaxHealthScoreGrade = {
+  Excellent: 'Excellent',
+  Good: 'Good',
+  Average: 'Average',
+  NeedsAttention: 'NeedsAttention',
+} as const;
+
+export type TaxHealthScoreFactors = {
+  sec80CUtilization: number;
+  npsUsed: boolean;
+  healthInsurance: boolean;
+  optimalRegime: boolean;
+  hraOptimized: boolean;
+};
+
+export interface TaxHealthScore {
+  /** 0-100 score */
+  score: number;
+  grade: TaxHealthScoreGrade;
+  factors: TaxHealthScoreFactors;
+  tips: string[];
+}
+
+export interface SlabBreakdownItem {
   description: string;
   taxableAmount: number;
   rate: number;
   tax: number;
-};
+}
 
 export interface RegimeTaxBreakdown {
   grossIncome: number;
@@ -132,10 +213,11 @@ export interface RegimeTaxBreakdown {
   rebate87A: number;
   taxAfterRebate: number;
   surcharge: number;
+  marginalRelief: number;
   cess: number;
   totalTax: number;
   effectiveRate: number;
-  slabBreakdown?: RegimeTaxBreakdownSlabBreakdownItem[];
+  slabBreakdown?: SlabBreakdownItem[];
 }
 
 export type TaxResultRecommendedRegime = typeof TaxResultRecommendedRegime[keyof typeof TaxResultRecommendedRegime];
@@ -147,10 +229,15 @@ export const TaxResultRecommendedRegime = {
 } as const;
 
 export interface TaxResult {
+  fiscalYear: string;
+  taxpayerType: TaxpayerType;
   oldRegime: RegimeTaxBreakdown;
   newRegime: RegimeTaxBreakdown;
   recommendedRegime: TaxResultRecommendedRegime;
   savings: number;
+  healthScore: TaxHealthScore;
+  marginalReliefApplied?: boolean;
+  hraExemptionAmount?: number;
 }
 
 export type KnowledgeDocumentUploadFileType = typeof KnowledgeDocumentUploadFileType[keyof typeof KnowledgeDocumentUploadFileType];
@@ -174,4 +261,11 @@ export interface KnowledgeParseResult {
   rawText: string;
   suggestedUpdates: TaxRulesInput;
 }
+
+export type GetTaxRulesParams = {
+/**
+ * Fiscal year e.g. 2024-25 (defaults to latest)
+ */
+year?: string;
+};
 

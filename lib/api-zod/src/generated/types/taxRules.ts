@@ -5,8 +5,10 @@
  * Shivansh Personal Income Tax Calculator 2026 API
  * OpenAPI spec version: 0.1.0
  */
+import type { FlatRateTax } from './flatRateTax';
 import type { SurchargeRate } from './surchargeRate';
 import type { TaxRegime } from './taxRegime';
+import type { TaxRulesBodyCorporateRatesItem } from './taxRulesBodyCorporateRatesItem';
 import type { TaxRulesDeductions } from './taxRulesDeductions';
 import type { TaxRulesHraExemption } from './taxRulesHraExemption';
 
@@ -15,8 +17,11 @@ export interface TaxRules {
   assessmentYear: string;
   cessRate: number;
   surchargeRates: SurchargeRate[];
+  newRegimeSurchargeCapAt25?: number;
   oldRegime: TaxRegime;
   newRegime: TaxRegime;
+  firmLLPRate?: FlatRateTax;
+  bodyCorporateRates?: TaxRulesBodyCorporateRatesItem[];
   deductions: TaxRulesDeductions;
   hraExemption?: TaxRulesHraExemption;
 }

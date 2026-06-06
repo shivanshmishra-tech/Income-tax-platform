@@ -1,0 +1,3 @@
+- [Tax rules store structure](tax-rules-store.md) — multi-year JSON keyed by fiscal year; routes read at request time, no caching
+- [Tax engine entity branching](tax-engine-branching.md) — Firm/LLP/BodyCorporate use flat-rate path; Individual/HUF use slab path with age-based slab selection
+- [FY 2025-26 rebate change](fy2025-26-rebate.md) — new regime rebate 87A limit ₹12L / ₹60,000 (Budget 2025); old regime unchanged

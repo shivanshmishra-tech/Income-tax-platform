@@ -20,6 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  FiscalYearList,
+  GetTaxRulesParams,
   HealthStatus,
   KnowledgeDocumentUpload,
   KnowledgeParseResult,
@@ -118,20 +120,27 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
 
 
-export const getGetTaxRulesUrl = () => {
+export const getGetTaxRulesUrl = (params?: GetTaxRulesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/tax/rules`
+  return stringifiedParams.length > 0 ? `/api/tax/rules?${stringifiedParams}` : `/api/tax/rules`
 }
 
 /**
- * @summary Get current tax rules JSON
+ * @summary Get tax rules for a fiscal year
  */
-export const getTaxRules = async ( options?: RequestInit): Promise<TaxRules> => {
+export const getTaxRules = async (params?: GetTaxRulesParams, options?: RequestInit): Promise<TaxRules> => {
 
-  return customFetch<TaxRules>(getGetTaxRulesUrl(),
+  return customFetch<TaxRules>(getGetTaxRulesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -144,23 +153,23 @@ export const getTaxRules = async ( options?: RequestInit): Promise<TaxRules> => 
 
 
 
-export const getGetTaxRulesQueryKey = () => {
+export const getGetTaxRulesQueryKey = (params?: GetTaxRulesParams,) => {
     return [
-    `/api/tax/rules`
+    `/api/tax/rules`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetTaxRulesQueryOptions = <TData = Awaited<ReturnType<typeof getTaxRules>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTaxRules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetTaxRulesQueryOptions = <TData = Awaited<ReturnType<typeof getTaxRules>>, TError = ErrorType<unknown>>(params?: GetTaxRulesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTaxRules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetTaxRulesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetTaxRulesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTaxRules>>> = ({ signal }) => getTaxRules({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTaxRules>>> = ({ signal }) => getTaxRules(params, { signal, ...requestOptions });
 
 
 
@@ -174,15 +183,15 @@ export type GetTaxRulesQueryError = ErrorType<unknown>
 
 
 /**
- * @summary Get current tax rules JSON
+ * @summary Get tax rules for a fiscal year
  */
 
 export function useGetTaxRules<TData = Awaited<ReturnType<typeof getTaxRules>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTaxRules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: GetTaxRulesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTaxRules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetTaxRulesQueryOptions(options)
+  const queryOptions = getGetTaxRulesQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -265,6 +274,83 @@ export const useUpdateTaxRules = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getUpdateTaxRulesMutationOptions(options));
     }
+
+export const getGetAvailableFiscalYearsUrl = () => {
+
+
+
+
+  return `/api/tax/rules/years`
+}
+
+/**
+ * @summary Get list of available fiscal years
+ */
+export const getAvailableFiscalYears = async ( options?: RequestInit): Promise<FiscalYearList> => {
+
+  return customFetch<FiscalYearList>(getGetAvailableFiscalYearsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAvailableFiscalYearsQueryKey = () => {
+    return [
+    `/api/tax/rules/years`
+    ] as const;
+    }
+
+
+export const getGetAvailableFiscalYearsQueryOptions = <TData = Awaited<ReturnType<typeof getAvailableFiscalYears>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAvailableFiscalYears>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAvailableFiscalYearsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAvailableFiscalYears>>> = ({ signal }) => getAvailableFiscalYears({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAvailableFiscalYears>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAvailableFiscalYearsQueryResult = NonNullable<Awaited<ReturnType<typeof getAvailableFiscalYears>>>
+export type GetAvailableFiscalYearsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get list of available fiscal years
+ */
+
+export function useGetAvailableFiscalYears<TData = Awaited<ReturnType<typeof getAvailableFiscalYears>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAvailableFiscalYears>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAvailableFiscalYearsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getCalculateTaxUrl = () => {
 

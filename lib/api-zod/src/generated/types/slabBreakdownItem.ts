@@ -6,9 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type RegimeTaxBreakdownSlabBreakdownItem = {
+export interface SlabBreakdownItem {
   description: string;
   taxableAmount: number;
   rate: number;
   tax: number;
-};
+}
