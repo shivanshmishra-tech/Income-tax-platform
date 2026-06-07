@@ -284,10 +284,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                notes:
-                  type: string
+              $ref: "#/components/schemas/ApproveDocumentBody"
       responses:
         "200":
           description: Approved document
@@ -312,11 +309,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required: [reason]
-              properties:
-                reason:
-                  type: string
+              $ref: "#/components/schemas/RejectDocumentBody"
       responses:
         "200":
           description: Rejected document
@@ -1067,16 +1060,15 @@ components:
         rawText:
           type: string
 
-    GetLegalDocumentsParams:
+    ApproveDocumentBody:
       type: object
       properties:
-        type:
-          $ref: "#/components/schemas/LegalDocumentType"
-        status:
-          $ref: "#/components/schemas/LegalDocumentStatus"
-        verificationStatus:
-          $ref: "#/components/schemas/VerificationStatus"
-        page:
-          type: integer
-        limit:
-          type: integer
+        notes:
+          type: string
+
+    RejectDocumentBody:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string

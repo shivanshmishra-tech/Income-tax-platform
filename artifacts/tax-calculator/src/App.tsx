@@ -4,6 +4,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
+import ResearchCenter from "@/pages/research-center";
+import UpdateTracker from "@/pages/update-tracker";
+import SectionMapper from "@/pages/section-mapper";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,6 +21,9 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/research" component={ResearchCenter} />
+      <Route path="/tracker" component={UpdateTracker} />
+      <Route path="/mapper" component={SectionMapper} />
       <Route component={NotFound} />
     </Switch>
   );

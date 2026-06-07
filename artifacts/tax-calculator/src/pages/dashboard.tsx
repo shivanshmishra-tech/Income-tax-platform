@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useGetAvailableFiscalYears, useGetTaxRules, useCalculateTax, TaxInput, TaxResult, TaxpayerType, AgeCategory } from "@workspace/api-client-react";
 import { KnowledgeCenterModal } from "@/components/knowledge-modal";
+import { ImportModal } from "@/components/import-modal";
+import { AppNav } from "@/components/app-nav";
 import { ConfigBar } from "@/components/config-bar";
 import { RegimeComparisonTable } from "@/components/regime-comparison-table";
 import { HealthScoreRing } from "@/components/health-score-ring";
@@ -15,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AlertCircle, Download, FileSpreadsheet, Loader2, BookOpen, Calculator, Info, ShieldCheck, ChevronRight, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertCircle, Download, FileSpreadsheet, Loader2, BookOpen, Calculator, Info, ShieldCheck, ChevronRight, TrendingDown, TrendingUp, Upload } from "lucide-react";
 
 const defaultTaxInput: TaxInput = {
   taxpayerType: "Individual",
@@ -33,6 +35,7 @@ export default function Dashboard() {
   const [taxInput, setTaxInput] = useState<TaxInput>(defaultTaxInput);
   const [taxResult, setTaxResult] = useState<TaxResult | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
   const [activeMobileTab, setActiveMobileTab] = useState("income");
 
   const { data: availableYears } = useGetAvailableFiscalYears();
@@ -66,6 +69,18 @@ export default function Dashboard() {
 
   const updateConfig = useCallback((field: string, value: any) => {
     setTaxInput(prev => ({ ...prev, [field]: value }));
+  }, []);
+
+  const handleImportApply = useCallback((partial: Partial<TaxInput>) => {
+    setTaxInput(prev => ({
+      ...prev,
+      salary: { ...prev.salary, ...(partial.salary ?? {}) },
+      houseProperty: { ...prev.houseProperty, ...(partial.houseProperty ?? {}) },
+      capitalGains: { ...prev.capitalGains, ...(partial.capitalGains ?? {}) },
+      business: { ...prev.business, ...(partial.business ?? {}) },
+      otherSources: { ...prev.otherSources, ...(partial.otherSources ?? {}) },
+      deductions: { ...prev.deductions, ...(partial.deductions ?? {}) },
+    }));
   }, []);
 
   const updateField = useCallback((section: keyof TaxInput, field: string, value: any) => {
@@ -284,12 +299,20 @@ export default function Dashboard() {
             <h1 className="text-lg font-bold tracking-tight text-foreground hidden sm:block">Shivansh Income Tax Calculator 2026</h1>
             <h1 className="text-lg font-bold tracking-tight text-foreground sm:hidden">Tax Calc 2026</h1>
           </div>
-          <Button onClick={() => setIsModalOpen(true)} variant="outline" size="sm" className="font-semibold text-xs border-primary/30 text-primary hover:bg-primary/10">
-            <BookOpen className="w-4 h-4 sm:mr-2" />
-            <span className="hidden sm:inline">Knowledge Center</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button onClick={() => setIsImportOpen(true)} variant="ghost" size="sm" className="font-semibold text-xs text-muted-foreground hover:text-foreground h-8 px-2">
+              <Upload className="w-3.5 h-3.5 sm:mr-1.5" />
+              <span className="hidden sm:inline">Import</span>
+            </Button>
+            <Button onClick={() => setIsModalOpen(true)} variant="outline" size="sm" className="font-semibold text-xs border-primary/30 text-primary hover:bg-primary/10">
+              <BookOpen className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Knowledge Center</span>
+            </Button>
+          </div>
         </div>
       </header>
+
+      <AppNav />
 
       <ConfigBar 
         taxpayerType={taxInput.taxpayerType!}
@@ -429,6 +452,7 @@ export default function Dashboard() {
       </div>
 
       <KnowledgeCenterModal open={isModalOpen} onOpenChange={setIsModalOpen} />
+      <ImportModal open={isImportOpen} onOpenChange={setIsImportOpen} onApply={handleImportApply} />
     </div>
   );
 }

@@ -1,49 +1,149 @@
 {
-  "latestYear": "2025-26",
+  "latestYear": "2026-27",
   "years": {
     "2023-24": {
       "fiscalYear": "2023-24",
       "assessmentYear": "2024-25",
       "cessRate": 0.04,
       "surchargeRates": [
-        { "from": 0, "to": 5000000, "rate": 0.00, "label": "No surcharge" },
-        { "from": 5000000, "to": 10000000, "rate": 0.10, "label": "10% surcharge" },
-        { "from": 10000000, "to": 20000000, "rate": 0.15, "label": "15% surcharge" },
-        { "from": 20000000, "to": 50000000, "rate": 0.25, "label": "25% surcharge" },
-        { "from": 50000000, "to": null, "rate": 0.37, "label": "37% surcharge" }
+        {
+          "from": 0,
+          "to": 5000000,
+          "rate": 0,
+          "label": "No surcharge"
+        },
+        {
+          "from": 5000000,
+          "to": 10000000,
+          "rate": 0.1,
+          "label": "10% surcharge"
+        },
+        {
+          "from": 10000000,
+          "to": 20000000,
+          "rate": 0.15,
+          "label": "15% surcharge"
+        },
+        {
+          "from": 20000000,
+          "to": 50000000,
+          "rate": 0.25,
+          "label": "25% surcharge"
+        },
+        {
+          "from": 50000000,
+          "to": null,
+          "rate": 0.37,
+          "label": "37% surcharge"
+        }
       ],
       "newRegimeSurchargeCapAt25": 50000000,
       "firmLLPRate": {
-        "rate": 0.30,
+        "rate": 0.3,
         "surchargeRate": 0.12,
         "description": "Flat 30% + 12% surcharge (if income > ₹1Cr) + 4% cess"
       },
       "bodyCorporateRates": [
-        { "label": "Sec 115BAA (concessional) – 22%", "rate": 0.22, "surchargeRate": 0.10, "condition": "Opted for 115BAA" },
-        { "label": "Sec 115BAB (new mfg co.) – 15%", "rate": 0.15, "surchargeRate": 0.10, "condition": "New manufacturing co. after Oct 2019" },
-        { "label": "General – 25% (turnover ≤ ₹400Cr)", "rate": 0.25, "surchargeRate": 0.07, "condition": "Domestic co., turnover ≤ ₹400Cr" },
-        { "label": "General – 30% (turnover > ₹400Cr)", "rate": 0.30, "surchargeRate": 0.12, "condition": "Domestic co., turnover > ₹400Cr" }
+        {
+          "label": "Sec 115BAA (concessional) – 22%",
+          "rate": 0.22,
+          "surchargeRate": 0.1,
+          "condition": "Opted for 115BAA"
+        },
+        {
+          "label": "Sec 115BAB (new mfg co.) – 15%",
+          "rate": 0.15,
+          "surchargeRate": 0.1,
+          "condition": "New manufacturing co. after Oct 2019"
+        },
+        {
+          "label": "General – 25% (turnover ≤ ₹400Cr)",
+          "rate": 0.25,
+          "surchargeRate": 0.07,
+          "condition": "Domestic co., turnover ≤ ₹400Cr"
+        },
+        {
+          "label": "General – 30% (turnover > ₹400Cr)",
+          "rate": 0.3,
+          "surchargeRate": 0.12,
+          "condition": "Domestic co., turnover > ₹400Cr"
+        }
       ],
       "oldRegime": {
         "standardDeduction": 50000,
         "rebate87ALimit": 500000,
         "rebate87AAmount": 12500,
         "slabs": [
-          { "from": 0, "to": 250000, "rate": 0.00, "description": "Up to ₹2,50,000 – Nil" },
-          { "from": 250000, "to": 500000, "rate": 0.05, "description": "₹2,50,001–₹5,00,000 @ 5%" },
-          { "from": 500000, "to": 1000000, "rate": 0.20, "description": "₹5,00,001–₹10,00,000 @ 20%" },
-          { "from": 1000000, "to": null, "rate": 0.30, "description": "Above ₹10,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 250000,
+            "rate": 0,
+            "description": "Up to ₹2,50,000 – Nil"
+          },
+          {
+            "from": 250000,
+            "to": 500000,
+            "rate": 0.05,
+            "description": "₹2,50,001–₹5,00,000 @ 5%"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
         ],
         "seniorSlabs": [
-          { "from": 0, "to": 300000, "rate": 0.00, "description": "Up to ₹3,00,000 – Nil (Senior)" },
-          { "from": 300000, "to": 500000, "rate": 0.05, "description": "₹3,00,001–₹5,00,000 @ 5%" },
-          { "from": 500000, "to": 1000000, "rate": 0.20, "description": "₹5,00,001–₹10,00,000 @ 20%" },
-          { "from": 1000000, "to": null, "rate": 0.30, "description": "Above ₹10,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 300000,
+            "rate": 0,
+            "description": "Up to ₹3,00,000 – Nil (Senior)"
+          },
+          {
+            "from": 300000,
+            "to": 500000,
+            "rate": 0.05,
+            "description": "₹3,00,001–₹5,00,000 @ 5%"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
         ],
         "superSeniorSlabs": [
-          { "from": 0, "to": 500000, "rate": 0.00, "description": "Up to ₹5,00,000 – Nil (Super Senior)" },
-          { "from": 500000, "to": 1000000, "rate": 0.20, "description": "₹5,00,001–₹10,00,000 @ 20%" },
-          { "from": 1000000, "to": null, "rate": 0.30, "description": "Above ₹10,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 500000,
+            "rate": 0,
+            "description": "Up to ₹5,00,000 – Nil (Super Senior)"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
         ]
       },
       "newRegime": {
@@ -51,29 +151,90 @@
         "rebate87ALimit": 700000,
         "rebate87AAmount": 25000,
         "slabs": [
-          { "from": 0, "to": 300000, "rate": 0.00, "description": "Up to ₹3,00,000 – Nil" },
-          { "from": 300000, "to": 600000, "rate": 0.05, "description": "₹3,00,001–₹6,00,000 @ 5%" },
-          { "from": 600000, "to": 900000, "rate": 0.10, "description": "₹6,00,001–₹9,00,000 @ 10%" },
-          { "from": 900000, "to": 1200000, "rate": 0.15, "description": "₹9,00,001–₹12,00,000 @ 15%" },
-          { "from": 1200000, "to": 1500000, "rate": 0.20, "description": "₹12,00,001–₹15,00,000 @ 20%" },
-          { "from": 1500000, "to": null, "rate": 0.30, "description": "Above ₹15,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 300000,
+            "rate": 0,
+            "description": "Up to ₹3,00,000 – Nil"
+          },
+          {
+            "from": 300000,
+            "to": 600000,
+            "rate": 0.05,
+            "description": "₹3,00,001–₹6,00,000 @ 5%"
+          },
+          {
+            "from": 600000,
+            "to": 900000,
+            "rate": 0.1,
+            "description": "₹6,00,001–₹9,00,000 @ 10%"
+          },
+          {
+            "from": 900000,
+            "to": 1200000,
+            "rate": 0.15,
+            "description": "₹9,00,001–₹12,00,000 @ 15%"
+          },
+          {
+            "from": 1200000,
+            "to": 1500000,
+            "rate": 0.2,
+            "description": "₹12,00,001–₹15,00,000 @ 20%"
+          },
+          {
+            "from": 1500000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹15,00,000 @ 30%"
+          }
         ]
       },
       "deductions": {
-        "80C": { "limit": 150000, "description": "ELSS, PPF, LIC, EPF, NSC, Home Loan Principal (max ₹1,50,000)" },
-        "80D": { "limit": 25000, "limitSeniorCitizen": 50000, "description": "Health Insurance – ₹25,000 (₹50,000 seniors)" },
-        "80CCD1B": { "limit": 50000, "description": "Additional NPS contribution over 80C" },
-        "80G": { "limit": null, "description": "Donations – 50%/100% of donation" },
-        "80E": { "limit": null, "description": "Education Loan Interest (no cap, 8 years)" },
-        "80TTA": { "limit": 10000, "description": "Savings A/C interest (non-senior)" },
-        "80TTB": { "limit": 50000, "description": "All deposit interest for senior citizens" },
-        "80EEA": { "limit": 150000, "description": "Additional interest on affordable housing loan (Sec 80EEA)" },
-        "80GG": { "limit": 60000, "description": "Rent paid when no HRA (₹5,000/month max)" },
-        "homeLoanInterestSelfOccupied": { "limit": 200000, "description": "Home loan interest – self-occupied (Sec 24b)" }
+        "80C": {
+          "limit": 150000,
+          "description": "ELSS, PPF, LIC, EPF, NSC, Home Loan Principal (max ₹1,50,000)"
+        },
+        "80D": {
+          "limit": 25000,
+          "limitSeniorCitizen": 50000,
+          "description": "Health Insurance – ₹25,000 (₹50,000 seniors)"
+        },
+        "80CCD1B": {
+          "limit": 50000,
+          "description": "Additional NPS contribution over 80C"
+        },
+        "80G": {
+          "limit": null,
+          "description": "Donations – 50%/100% of donation"
+        },
+        "80E": {
+          "limit": null,
+          "description": "Education Loan Interest (no cap, 8 years)"
+        },
+        "80TTA": {
+          "limit": 10000,
+          "description": "Savings A/C interest (non-senior)"
+        },
+        "80TTB": {
+          "limit": 50000,
+          "description": "All deposit interest for senior citizens"
+        },
+        "80EEA": {
+          "limit": 150000,
+          "description": "Additional interest on affordable housing loan (Sec 80EEA)"
+        },
+        "80GG": {
+          "limit": 60000,
+          "description": "Rent paid when no HRA (₹5,000/month max)"
+        },
+        "homeLoanInterestSelfOccupied": {
+          "limit": 200000,
+          "description": "Home loan interest – self-occupied (Sec 24b)"
+        }
       },
       "hraExemption": {
-        "metroSalaryPercent": 0.50,
-        "nonMetroSalaryPercent": 0.40
+        "metroSalaryPercent": 0.5,
+        "nonMetroSalaryPercent": 0.4
       }
     },
     "2024-25": {
@@ -81,44 +242,144 @@
       "assessmentYear": "2025-26",
       "cessRate": 0.04,
       "surchargeRates": [
-        { "from": 0, "to": 5000000, "rate": 0.00, "label": "No surcharge" },
-        { "from": 5000000, "to": 10000000, "rate": 0.10, "label": "10% surcharge" },
-        { "from": 10000000, "to": 20000000, "rate": 0.15, "label": "15% surcharge" },
-        { "from": 20000000, "to": 50000000, "rate": 0.25, "label": "25% surcharge" },
-        { "from": 50000000, "to": null, "rate": 0.37, "label": "37% surcharge" }
+        {
+          "from": 0,
+          "to": 5000000,
+          "rate": 0,
+          "label": "No surcharge"
+        },
+        {
+          "from": 5000000,
+          "to": 10000000,
+          "rate": 0.1,
+          "label": "10% surcharge"
+        },
+        {
+          "from": 10000000,
+          "to": 20000000,
+          "rate": 0.15,
+          "label": "15% surcharge"
+        },
+        {
+          "from": 20000000,
+          "to": 50000000,
+          "rate": 0.25,
+          "label": "25% surcharge"
+        },
+        {
+          "from": 50000000,
+          "to": null,
+          "rate": 0.37,
+          "label": "37% surcharge"
+        }
       ],
       "newRegimeSurchargeCapAt25": 50000000,
       "firmLLPRate": {
-        "rate": 0.30,
+        "rate": 0.3,
         "surchargeRate": 0.12,
         "description": "Flat 30% + 12% surcharge (if income > ₹1Cr) + 4% cess"
       },
       "bodyCorporateRates": [
-        { "label": "Sec 115BAA (concessional) – 22%", "rate": 0.22, "surchargeRate": 0.10, "condition": "Opted for 115BAA" },
-        { "label": "Sec 115BAB (new mfg co.) – 15%", "rate": 0.15, "surchargeRate": 0.10, "condition": "New manufacturing co. after Oct 2019" },
-        { "label": "General – 25% (turnover ≤ ₹400Cr)", "rate": 0.25, "surchargeRate": 0.07, "condition": "Domestic co., turnover ≤ ₹400Cr" },
-        { "label": "General – 30% (turnover > ₹400Cr)", "rate": 0.30, "surchargeRate": 0.12, "condition": "Domestic co., turnover > ₹400Cr" }
+        {
+          "label": "Sec 115BAA (concessional) – 22%",
+          "rate": 0.22,
+          "surchargeRate": 0.1,
+          "condition": "Opted for 115BAA"
+        },
+        {
+          "label": "Sec 115BAB (new mfg co.) – 15%",
+          "rate": 0.15,
+          "surchargeRate": 0.1,
+          "condition": "New manufacturing co. after Oct 2019"
+        },
+        {
+          "label": "General – 25% (turnover ≤ ₹400Cr)",
+          "rate": 0.25,
+          "surchargeRate": 0.07,
+          "condition": "Domestic co., turnover ≤ ₹400Cr"
+        },
+        {
+          "label": "General – 30% (turnover > ₹400Cr)",
+          "rate": 0.3,
+          "surchargeRate": 0.12,
+          "condition": "Domestic co., turnover > ₹400Cr"
+        }
       ],
       "oldRegime": {
         "standardDeduction": 50000,
         "rebate87ALimit": 500000,
         "rebate87AAmount": 12500,
         "slabs": [
-          { "from": 0, "to": 250000, "rate": 0.00, "description": "Up to ₹2,50,000 – Nil" },
-          { "from": 250000, "to": 500000, "rate": 0.05, "description": "₹2,50,001–₹5,00,000 @ 5%" },
-          { "from": 500000, "to": 1000000, "rate": 0.20, "description": "₹5,00,001–₹10,00,000 @ 20%" },
-          { "from": 1000000, "to": null, "rate": 0.30, "description": "Above ₹10,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 250000,
+            "rate": 0,
+            "description": "Up to ₹2,50,000 – Nil"
+          },
+          {
+            "from": 250000,
+            "to": 500000,
+            "rate": 0.05,
+            "description": "₹2,50,001–₹5,00,000 @ 5%"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
         ],
         "seniorSlabs": [
-          { "from": 0, "to": 300000, "rate": 0.00, "description": "Up to ₹3,00,000 – Nil (Senior)" },
-          { "from": 300000, "to": 500000, "rate": 0.05, "description": "₹3,00,001–₹5,00,000 @ 5%" },
-          { "from": 500000, "to": 1000000, "rate": 0.20, "description": "₹5,00,001–₹10,00,000 @ 20%" },
-          { "from": 1000000, "to": null, "rate": 0.30, "description": "Above ₹10,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 300000,
+            "rate": 0,
+            "description": "Up to ₹3,00,000 – Nil (Senior)"
+          },
+          {
+            "from": 300000,
+            "to": 500000,
+            "rate": 0.05,
+            "description": "₹3,00,001–₹5,00,000 @ 5%"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
         ],
         "superSeniorSlabs": [
-          { "from": 0, "to": 500000, "rate": 0.00, "description": "Up to ₹5,00,000 – Nil (Super Senior)" },
-          { "from": 500000, "to": 1000000, "rate": 0.20, "description": "₹5,00,001–₹10,00,000 @ 20%" },
-          { "from": 1000000, "to": null, "rate": 0.30, "description": "Above ₹10,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 500000,
+            "rate": 0,
+            "description": "Up to ₹5,00,000 – Nil (Super Senior)"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
         ]
       },
       "newRegime": {
@@ -126,29 +387,90 @@
         "rebate87ALimit": 700000,
         "rebate87AAmount": 25000,
         "slabs": [
-          { "from": 0, "to": 300000, "rate": 0.00, "description": "Up to ₹3,00,000 – Nil" },
-          { "from": 300000, "to": 700000, "rate": 0.05, "description": "₹3,00,001–₹7,00,000 @ 5%" },
-          { "from": 700000, "to": 1000000, "rate": 0.10, "description": "₹7,00,001–₹10,00,000 @ 10%" },
-          { "from": 1000000, "to": 1200000, "rate": 0.15, "description": "₹10,00,001–₹12,00,000 @ 15%" },
-          { "from": 1200000, "to": 1500000, "rate": 0.20, "description": "₹12,00,001–₹15,00,000 @ 20%" },
-          { "from": 1500000, "to": null, "rate": 0.30, "description": "Above ₹15,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 300000,
+            "rate": 0,
+            "description": "Up to ₹3,00,000 – Nil"
+          },
+          {
+            "from": 300000,
+            "to": 700000,
+            "rate": 0.05,
+            "description": "₹3,00,001–₹7,00,000 @ 5%"
+          },
+          {
+            "from": 700000,
+            "to": 1000000,
+            "rate": 0.1,
+            "description": "₹7,00,001–₹10,00,000 @ 10%"
+          },
+          {
+            "from": 1000000,
+            "to": 1200000,
+            "rate": 0.15,
+            "description": "₹10,00,001–₹12,00,000 @ 15%"
+          },
+          {
+            "from": 1200000,
+            "to": 1500000,
+            "rate": 0.2,
+            "description": "₹12,00,001–₹15,00,000 @ 20%"
+          },
+          {
+            "from": 1500000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹15,00,000 @ 30%"
+          }
         ]
       },
       "deductions": {
-        "80C": { "limit": 150000, "description": "ELSS, PPF, LIC, EPF, NSC, Home Loan Principal (max ₹1,50,000)" },
-        "80D": { "limit": 25000, "limitSeniorCitizen": 50000, "description": "Health Insurance – ₹25,000 (₹50,000 seniors)" },
-        "80CCD1B": { "limit": 50000, "description": "Additional NPS contribution over 80C" },
-        "80G": { "limit": null, "description": "Donations – 50%/100% of donation" },
-        "80E": { "limit": null, "description": "Education Loan Interest (no cap, 8 years)" },
-        "80TTA": { "limit": 10000, "description": "Savings A/C interest (non-senior)" },
-        "80TTB": { "limit": 50000, "description": "All deposit interest for senior citizens" },
-        "80EEA": { "limit": 150000, "description": "Additional interest on affordable housing loan (Sec 80EEA)" },
-        "80GG": { "limit": 60000, "description": "Rent paid when no HRA (₹5,000/month max)" },
-        "homeLoanInterestSelfOccupied": { "limit": 200000, "description": "Home loan interest – self-occupied (Sec 24b)" }
+        "80C": {
+          "limit": 150000,
+          "description": "ELSS, PPF, LIC, EPF, NSC, Home Loan Principal (max ₹1,50,000)"
+        },
+        "80D": {
+          "limit": 25000,
+          "limitSeniorCitizen": 50000,
+          "description": "Health Insurance – ₹25,000 (₹50,000 seniors)"
+        },
+        "80CCD1B": {
+          "limit": 50000,
+          "description": "Additional NPS contribution over 80C"
+        },
+        "80G": {
+          "limit": null,
+          "description": "Donations – 50%/100% of donation"
+        },
+        "80E": {
+          "limit": null,
+          "description": "Education Loan Interest (no cap, 8 years)"
+        },
+        "80TTA": {
+          "limit": 10000,
+          "description": "Savings A/C interest (non-senior)"
+        },
+        "80TTB": {
+          "limit": 50000,
+          "description": "All deposit interest for senior citizens"
+        },
+        "80EEA": {
+          "limit": 150000,
+          "description": "Additional interest on affordable housing loan (Sec 80EEA)"
+        },
+        "80GG": {
+          "limit": 60000,
+          "description": "Rent paid when no HRA (₹5,000/month max)"
+        },
+        "homeLoanInterestSelfOccupied": {
+          "limit": 200000,
+          "description": "Home loan interest – self-occupied (Sec 24b)"
+        }
       },
       "hraExemption": {
-        "metroSalaryPercent": 0.50,
-        "nonMetroSalaryPercent": 0.40
+        "metroSalaryPercent": 0.5,
+        "nonMetroSalaryPercent": 0.4
       }
     },
     "2025-26": {
@@ -156,44 +478,144 @@
       "assessmentYear": "2026-27",
       "cessRate": 0.04,
       "surchargeRates": [
-        { "from": 0, "to": 5000000, "rate": 0.00, "label": "No surcharge" },
-        { "from": 5000000, "to": 10000000, "rate": 0.10, "label": "10% surcharge" },
-        { "from": 10000000, "to": 20000000, "rate": 0.15, "label": "15% surcharge" },
-        { "from": 20000000, "to": 50000000, "rate": 0.25, "label": "25% surcharge" },
-        { "from": 50000000, "to": null, "rate": 0.37, "label": "37% surcharge" }
+        {
+          "from": 0,
+          "to": 5000000,
+          "rate": 0,
+          "label": "No surcharge"
+        },
+        {
+          "from": 5000000,
+          "to": 10000000,
+          "rate": 0.1,
+          "label": "10% surcharge"
+        },
+        {
+          "from": 10000000,
+          "to": 20000000,
+          "rate": 0.15,
+          "label": "15% surcharge"
+        },
+        {
+          "from": 20000000,
+          "to": 50000000,
+          "rate": 0.25,
+          "label": "25% surcharge"
+        },
+        {
+          "from": 50000000,
+          "to": null,
+          "rate": 0.37,
+          "label": "37% surcharge"
+        }
       ],
       "newRegimeSurchargeCapAt25": 50000000,
       "firmLLPRate": {
-        "rate": 0.30,
+        "rate": 0.3,
         "surchargeRate": 0.12,
         "description": "Flat 30% + 12% surcharge (if income > ₹1Cr) + 4% cess"
       },
       "bodyCorporateRates": [
-        { "label": "Sec 115BAA (concessional) – 22%", "rate": 0.22, "surchargeRate": 0.10, "condition": "Opted for 115BAA" },
-        { "label": "Sec 115BAB (new mfg co.) – 15%", "rate": 0.15, "surchargeRate": 0.10, "condition": "New manufacturing co. after Oct 2019" },
-        { "label": "General – 25% (turnover ≤ ₹400Cr)", "rate": 0.25, "surchargeRate": 0.07, "condition": "Domestic co., turnover ≤ ₹400Cr" },
-        { "label": "General – 30% (turnover > ₹400Cr)", "rate": 0.30, "surchargeRate": 0.12, "condition": "Domestic co., turnover > ₹400Cr" }
+        {
+          "label": "Sec 115BAA (concessional) – 22%",
+          "rate": 0.22,
+          "surchargeRate": 0.1,
+          "condition": "Opted for 115BAA"
+        },
+        {
+          "label": "Sec 115BAB (new mfg co.) – 15%",
+          "rate": 0.15,
+          "surchargeRate": 0.1,
+          "condition": "New manufacturing co. after Oct 2019"
+        },
+        {
+          "label": "General – 25% (turnover ≤ ₹400Cr)",
+          "rate": 0.25,
+          "surchargeRate": 0.07,
+          "condition": "Domestic co., turnover ≤ ₹400Cr"
+        },
+        {
+          "label": "General – 30% (turnover > ₹400Cr)",
+          "rate": 0.3,
+          "surchargeRate": 0.12,
+          "condition": "Domestic co., turnover > ₹400Cr"
+        }
       ],
       "oldRegime": {
         "standardDeduction": 50000,
         "rebate87ALimit": 500000,
         "rebate87AAmount": 12500,
         "slabs": [
-          { "from": 0, "to": 250000, "rate": 0.00, "description": "Up to ₹2,50,000 – Nil" },
-          { "from": 250000, "to": 500000, "rate": 0.05, "description": "₹2,50,001–₹5,00,000 @ 5%" },
-          { "from": 500000, "to": 1000000, "rate": 0.20, "description": "₹5,00,001–₹10,00,000 @ 20%" },
-          { "from": 1000000, "to": null, "rate": 0.30, "description": "Above ₹10,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 250000,
+            "rate": 0,
+            "description": "Up to ₹2,50,000 – Nil"
+          },
+          {
+            "from": 250000,
+            "to": 500000,
+            "rate": 0.05,
+            "description": "₹2,50,001–₹5,00,000 @ 5%"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
         ],
         "seniorSlabs": [
-          { "from": 0, "to": 300000, "rate": 0.00, "description": "Up to ₹3,00,000 – Nil (Senior)" },
-          { "from": 300000, "to": 500000, "rate": 0.05, "description": "₹3,00,001–₹5,00,000 @ 5%" },
-          { "from": 500000, "to": 1000000, "rate": 0.20, "description": "₹5,00,001–₹10,00,000 @ 20%" },
-          { "from": 1000000, "to": null, "rate": 0.30, "description": "Above ₹10,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 300000,
+            "rate": 0,
+            "description": "Up to ₹3,00,000 – Nil (Senior)"
+          },
+          {
+            "from": 300000,
+            "to": 500000,
+            "rate": 0.05,
+            "description": "₹3,00,001–₹5,00,000 @ 5%"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
         ],
         "superSeniorSlabs": [
-          { "from": 0, "to": 500000, "rate": 0.00, "description": "Up to ₹5,00,000 – Nil (Super Senior)" },
-          { "from": 500000, "to": 1000000, "rate": 0.20, "description": "₹5,00,001–₹10,00,000 @ 20%" },
-          { "from": 1000000, "to": null, "rate": 0.30, "description": "Above ₹10,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 500000,
+            "rate": 0,
+            "description": "Up to ₹5,00,000 – Nil (Super Senior)"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
         ]
       },
       "newRegime": {
@@ -201,31 +623,343 @@
         "rebate87ALimit": 1200000,
         "rebate87AAmount": 60000,
         "slabs": [
-          { "from": 0, "to": 400000, "rate": 0.00, "description": "Up to ₹4,00,000 – Nil" },
-          { "from": 400000, "to": 800000, "rate": 0.05, "description": "₹4,00,001–₹8,00,000 @ 5%" },
-          { "from": 800000, "to": 1200000, "rate": 0.10, "description": "₹8,00,001–₹12,00,000 @ 10%" },
-          { "from": 1200000, "to": 1600000, "rate": 0.15, "description": "₹12,00,001–₹16,00,000 @ 15%" },
-          { "from": 1600000, "to": 2000000, "rate": 0.20, "description": "₹16,00,001–₹20,00,000 @ 20%" },
-          { "from": 2000000, "to": 2400000, "rate": 0.25, "description": "₹20,00,001–₹24,00,000 @ 25%" },
-          { "from": 2400000, "to": null, "rate": 0.30, "description": "Above ₹24,00,000 @ 30%" }
+          {
+            "from": 0,
+            "to": 400000,
+            "rate": 0,
+            "description": "Up to ₹4,00,000 – Nil"
+          },
+          {
+            "from": 400000,
+            "to": 800000,
+            "rate": 0.05,
+            "description": "₹4,00,001–₹8,00,000 @ 5%"
+          },
+          {
+            "from": 800000,
+            "to": 1200000,
+            "rate": 0.1,
+            "description": "₹8,00,001–₹12,00,000 @ 10%"
+          },
+          {
+            "from": 1200000,
+            "to": 1600000,
+            "rate": 0.15,
+            "description": "₹12,00,001–₹16,00,000 @ 15%"
+          },
+          {
+            "from": 1600000,
+            "to": 2000000,
+            "rate": 0.2,
+            "description": "₹16,00,001–₹20,00,000 @ 20%"
+          },
+          {
+            "from": 2000000,
+            "to": 2400000,
+            "rate": 0.25,
+            "description": "₹20,00,001–₹24,00,000 @ 25%"
+          },
+          {
+            "from": 2400000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹24,00,000 @ 30%"
+          }
         ]
       },
       "deductions": {
-        "80C": { "limit": 150000, "description": "ELSS, PPF, LIC, EPF, NSC, Home Loan Principal (max ₹1,50,000)" },
-        "80D": { "limit": 25000, "limitSeniorCitizen": 50000, "description": "Health Insurance – ₹25,000 (₹50,000 seniors)" },
-        "80CCD1B": { "limit": 50000, "description": "Additional NPS contribution over 80C" },
-        "80G": { "limit": null, "description": "Donations – 50%/100% of donation" },
-        "80E": { "limit": null, "description": "Education Loan Interest (no cap, 8 years)" },
-        "80TTA": { "limit": 10000, "description": "Savings A/C interest (non-senior)" },
-        "80TTB": { "limit": 50000, "description": "All deposit interest for senior citizens" },
-        "80EEA": { "limit": 150000, "description": "Additional interest on affordable housing loan (Sec 80EEA)" },
-        "80GG": { "limit": 60000, "description": "Rent paid when no HRA (₹5,000/month max)" },
-        "homeLoanInterestSelfOccupied": { "limit": 200000, "description": "Home loan interest – self-occupied (Sec 24b)" }
+        "80C": {
+          "limit": 150000,
+          "description": "ELSS, PPF, LIC, EPF, NSC, Home Loan Principal (max ₹1,50,000)"
+        },
+        "80D": {
+          "limit": 25000,
+          "limitSeniorCitizen": 50000,
+          "description": "Health Insurance – ₹25,000 (₹50,000 seniors)"
+        },
+        "80CCD1B": {
+          "limit": 50000,
+          "description": "Additional NPS contribution over 80C"
+        },
+        "80G": {
+          "limit": null,
+          "description": "Donations – 50%/100% of donation"
+        },
+        "80E": {
+          "limit": null,
+          "description": "Education Loan Interest (no cap, 8 years)"
+        },
+        "80TTA": {
+          "limit": 10000,
+          "description": "Savings A/C interest (non-senior)"
+        },
+        "80TTB": {
+          "limit": 50000,
+          "description": "All deposit interest for senior citizens"
+        },
+        "80EEA": {
+          "limit": 150000,
+          "description": "Additional interest on affordable housing loan (Sec 80EEA)"
+        },
+        "80GG": {
+          "limit": 60000,
+          "description": "Rent paid when no HRA (₹5,000/month max)"
+        },
+        "homeLoanInterestSelfOccupied": {
+          "limit": 200000,
+          "description": "Home loan interest – self-occupied (Sec 24b)"
+        }
       },
       "hraExemption": {
-        "metroSalaryPercent": 0.50,
-        "nonMetroSalaryPercent": 0.40
+        "metroSalaryPercent": 0.5,
+        "nonMetroSalaryPercent": 0.4
       }
+    },
+    "2026-27": {
+      "fiscalYear": "2026-27",
+      "assessmentYear": "2026-27",
+      "cessRate": 0.04,
+      "surchargeRates": [
+        {
+          "from": 0,
+          "to": 5000000,
+          "rate": 0,
+          "label": "No surcharge"
+        },
+        {
+          "from": 5000000,
+          "to": 10000000,
+          "rate": 0.1,
+          "label": "10% surcharge"
+        },
+        {
+          "from": 10000000,
+          "to": 20000000,
+          "rate": 0.15,
+          "label": "15% surcharge"
+        },
+        {
+          "from": 20000000,
+          "to": 50000000,
+          "rate": 0.25,
+          "label": "25% surcharge"
+        },
+        {
+          "from": 50000000,
+          "to": null,
+          "rate": 0.37,
+          "label": "37% surcharge"
+        }
+      ],
+      "newRegimeSurchargeCapAt25": 50000000,
+      "firmLLPRate": {
+        "rate": 0.3,
+        "surchargeRate": 0.12,
+        "description": "Flat 30% + 12% surcharge (if income > ₹1Cr) + 4% cess"
+      },
+      "bodyCorporateRates": [
+        {
+          "label": "Sec 115BAA (concessional) – 22%",
+          "rate": 0.22,
+          "surchargeRate": 0.1,
+          "condition": "Opted for 115BAA"
+        },
+        {
+          "label": "Sec 115BAB (new mfg co.) – 15%",
+          "rate": 0.15,
+          "surchargeRate": 0.1,
+          "condition": "New manufacturing co. after Oct 2019"
+        },
+        {
+          "label": "General – 25% (turnover ≤ ₹400Cr)",
+          "rate": 0.25,
+          "surchargeRate": 0.07,
+          "condition": "Domestic co., turnover ≤ ₹400Cr"
+        },
+        {
+          "label": "General – 30% (turnover > ₹400Cr)",
+          "rate": 0.3,
+          "surchargeRate": 0.12,
+          "condition": "Domestic co., turnover > ₹400Cr"
+        }
+      ],
+      "oldRegime": {
+        "standardDeduction": 50000,
+        "rebate87ALimit": 500000,
+        "rebate87AAmount": 12500,
+        "slabs": [
+          {
+            "from": 0,
+            "to": 250000,
+            "rate": 0,
+            "description": "Up to ₹2,50,000 – Nil"
+          },
+          {
+            "from": 250000,
+            "to": 500000,
+            "rate": 0.05,
+            "description": "₹2,50,001–₹5,00,000 @ 5%"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
+        ],
+        "seniorSlabs": [
+          {
+            "from": 0,
+            "to": 300000,
+            "rate": 0,
+            "description": "Up to ₹3,00,000 – Nil (Senior)"
+          },
+          {
+            "from": 300000,
+            "to": 500000,
+            "rate": 0.05,
+            "description": "₹3,00,001–₹5,00,000 @ 5%"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
+        ],
+        "superSeniorSlabs": [
+          {
+            "from": 0,
+            "to": 500000,
+            "rate": 0,
+            "description": "Up to ₹5,00,000 – Nil (Super Senior)"
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.2,
+            "description": "₹5,00,001–₹10,00,000 @ 20%"
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹10,00,000 @ 30%"
+          }
+        ]
+      },
+      "newRegime": {
+        "standardDeduction": 75000,
+        "rebate87ALimit": 1200000,
+        "rebate87AAmount": 60000,
+        "slabs": [
+          {
+            "from": 0,
+            "to": 400000,
+            "rate": 0,
+            "description": "Up to ₹4,00,000 – Nil"
+          },
+          {
+            "from": 400000,
+            "to": 800000,
+            "rate": 0.05,
+            "description": "₹4,00,001–₹8,00,000 @ 5%"
+          },
+          {
+            "from": 800000,
+            "to": 1200000,
+            "rate": 0.1,
+            "description": "₹8,00,001–₹12,00,000 @ 10%"
+          },
+          {
+            "from": 1200000,
+            "to": 1600000,
+            "rate": 0.15,
+            "description": "₹12,00,001–₹16,00,000 @ 15%"
+          },
+          {
+            "from": 1600000,
+            "to": 2000000,
+            "rate": 0.2,
+            "description": "₹16,00,001–₹20,00,000 @ 20%"
+          },
+          {
+            "from": 2000000,
+            "to": 2400000,
+            "rate": 0.25,
+            "description": "₹20,00,001–₹24,00,000 @ 25%"
+          },
+          {
+            "from": 2400000,
+            "to": null,
+            "rate": 0.3,
+            "description": "Above ₹24,00,000 @ 30%"
+          }
+        ]
+      },
+      "deductions": {
+        "80C": {
+          "limit": 150000,
+          "description": "ELSS, PPF, LIC, EPF, NSC, Home Loan Principal (max ₹1,50,000)"
+        },
+        "80D": {
+          "limit": 25000,
+          "limitSeniorCitizen": 50000,
+          "description": "Health Insurance – ₹25,000 (₹50,000 seniors)"
+        },
+        "80CCD1B": {
+          "limit": 50000,
+          "description": "Additional NPS contribution over 80C"
+        },
+        "80G": {
+          "limit": null,
+          "description": "Donations – 50%/100% of donation"
+        },
+        "80E": {
+          "limit": null,
+          "description": "Education Loan Interest (no cap, 8 years)"
+        },
+        "80TTA": {
+          "limit": 10000,
+          "description": "Savings A/C interest (non-senior)"
+        },
+        "80TTB": {
+          "limit": 50000,
+          "description": "All deposit interest for senior citizens"
+        },
+        "80EEA": {
+          "limit": 150000,
+          "description": "Additional interest on affordable housing loan (Sec 80EEA)"
+        },
+        "80GG": {
+          "limit": 60000,
+          "description": "Rent paid when no HRA (₹5,000/month max)"
+        },
+        "homeLoanInterestSelfOccupied": {
+          "limit": 200000,
+          "description": "Home loan interest – self-occupied (Sec 24b)"
+        }
+      },
+      "hraExemption": {
+        "metroSalaryPercent": 0.5,
+        "nonMetroSalaryPercent": 0.4
+      },
+      "taxYear": "2026-27",
+      "terminologyNote": "Per Income-tax Act 2025, Tax Year 2026-27 replaces the separate Financial Year / Assessment Year concept. Tax Year 2026-27 covers income earned from 01-Apr-2026 to 31-Mar-2027.",
+      "ratesVerified": false,
+      "ratesNote": "INDICATIVE ONLY — Rates are carried forward from Tax Year 2025-26 pending official Budget 2026-27 notification from CBDT / Ministry of Finance. Do not rely on these rates for actual tax filing. Verify at incometaxindia.gov.in."
     }
   }
 }
