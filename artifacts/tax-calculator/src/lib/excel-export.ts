@@ -1,34 +1,19 @@
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import type { TaxResult, TaxInput } from "@workspace/api-client-react";
 
-function inr(n: number): string {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
-}
-function pct(n: number): string { return `${(n * 100).toFixed(2)}%`; }
-
-function buildHeaderRows(): XLSX.CellObject[][] {
-  return [
-    [{ v: "Shivansh Personal Income Tax Calculator 2026", t: "s" }],
-    [{ v: `Generated on: ${new Date().toLocaleDateString("en-IN")}`, t: "s" }],
-    [{ v: "", t: "s" }],
-  ];
-}
-
-function applyHeaderStyle(ws: XLSX.WorkSheet, range: string) {
-  const ref = XLSX.utils.decode_range(range);
-  for (let r = ref.s.r; r <= ref.e.r; r++) {
-    for (let c = ref.s.c; c <= ref.e.c; c++) {
-      const addr = XLSX.utils.encode_cell({ r, c });
-      if (!ws[addr]) ws[addr] = { t: "s", v: "" };
-    }
-  }
-}
-
-export function exportTaxReportExcel(result: TaxResult, input: TaxInput): void {
-  const wb = XLSX.utils.book_new();
+export async function exportTaxReportExcel(result: TaxResult, input: TaxInput): Promise<void> {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "Shivansh Personal Income Tax Calculator 2026";
+  wb.created = new Date();
 
   // ── Sheet 1: Summary ──────────────────────────────────────────────────────
-  const summaryData: (string | number)[][] = [
+  const wsSummary = wb.addWorksheet("Tax Summary");
+  wsSummary.columns = [
+    { header: "", key: "a", width: 40 },
+    { header: "", key: "b", width: 22 },
+    { header: "", key: "c", width: 22 },
+  ];
+  const summaryRows: (string | number)[][] = [
     ["Shivansh Personal Income Tax Calculator 2026", "", ""],
     [`Report Date: ${new Date().toLocaleDateString("en-IN")}`, "", ""],
     [`Fiscal Year: ${result.fiscalYear ?? "2024-25"}`, `Taxpayer Type: ${result.taxpayerType ?? "Individual"}`, ""],
@@ -55,12 +40,15 @@ export function exportTaxReportExcel(result: TaxResult, input: TaxInput): void {
     ["HRA Exemption Amount", result.hraExemptionAmount ?? 0, ""],
     ["Marginal Relief Applied", result.marginalReliefApplied ? "Yes" : "No", ""],
   ];
-  const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
-  wsSummary["!cols"] = [{ wch: 38 }, { wch: 20 }, { wch: 20 }];
-  XLSX.utils.book_append_sheet(wb, wsSummary, "Tax Summary");
+  wsSummary.addRows(summaryRows);
 
   // ── Sheet 2: Income Breakdown ─────────────────────────────────────────────
-  const incomeData: (string | number)[][] = [
+  const wsIncome = wb.addWorksheet("Income Details");
+  wsIncome.columns = [
+    { header: "", key: "a", width: 44 },
+    { header: "", key: "b", width: 22 },
+  ];
+  const incomeRows: (string | number)[][] = [
     ["Shivansh Personal Income Tax Calculator 2026", ""],
     ["INCOME BREAKDOWN", ""],
     ["", ""],
@@ -94,12 +82,16 @@ export function exportTaxReportExcel(result: TaxResult, input: TaxInput): void {
     ["", ""],
     ["GROSS TOTAL INCOME", result.oldRegime.grossIncome],
   ];
-  const wsIncome = XLSX.utils.aoa_to_sheet(incomeData);
-  wsIncome["!cols"] = [{ wch: 42 }, { wch: 20 }];
-  XLSX.utils.book_append_sheet(wb, wsIncome, "Income Details");
+  wsIncome.addRows(incomeRows);
 
   // ── Sheet 3: Deductions ───────────────────────────────────────────────────
-  const dedData: (string | number)[][] = [
+  const wsDed = wb.addWorksheet("Deductions");
+  wsDed.columns = [
+    { header: "", key: "a", width: 44 },
+    { header: "", key: "b", width: 22 },
+    { header: "", key: "c", width: 22 },
+  ];
+  const dedRows: (string | number)[][] = [
     ["Shivansh Personal Income Tax Calculator 2026", "", ""],
     ["CHAPTER VI-A DEDUCTIONS", "", ""],
     ["", "", ""],
@@ -122,12 +114,16 @@ export function exportTaxReportExcel(result: TaxResult, input: TaxInput): void {
     ["NOTE", "Old Regime allows all Chapter VI-A deductions.", ""],
     ["NOTE", "New Regime: Only standard deduction is available.", ""],
   ];
-  const wsDed = XLSX.utils.aoa_to_sheet(dedData);
-  wsDed["!cols"] = [{ wch: 42 }, { wch: 20 }, { wch: 20 }];
-  XLSX.utils.book_append_sheet(wb, wsDed, "Deductions");
+  wsDed.addRows(dedRows);
 
   // ── Sheet 4: Slab Breakdown ───────────────────────────────────────────────
-  const slabDataOld: (string | number)[][] = [
+  const wsSlab = wb.addWorksheet("Slab Breakdown");
+  wsSlab.columns = [
+    { header: "", key: "a", width: 52 },
+    { header: "", key: "b", width: 22 },
+    { header: "", key: "c", width: 22 },
+  ];
+  const slabRows: (string | number)[][] = [
     ["OLD REGIME – TAX SLAB BREAKDOWN", "", ""],
     ["SLAB", "TAXABLE AMOUNT", "TAX"],
     ...(result.oldRegime.slabBreakdown ?? []).map(row => [row.description, row.taxableAmount, row.tax]),
@@ -136,12 +132,15 @@ export function exportTaxReportExcel(result: TaxResult, input: TaxInput): void {
     ["SLAB", "TAXABLE AMOUNT", "TAX"],
     ...(result.newRegime.slabBreakdown ?? []).map(row => [row.description, row.taxableAmount, row.tax]),
   ];
-  const wsSlab = XLSX.utils.aoa_to_sheet(slabDataOld);
-  wsSlab["!cols"] = [{ wch: 50 }, { wch: 20 }, { wch: 20 }];
-  XLSX.utils.book_append_sheet(wb, wsSlab, "Slab Breakdown");
+  wsSlab.addRows(slabRows);
 
   // ── Sheet 5: Health Score & Tips ──────────────────────────────────────────
-  const healthData: (string | number | boolean)[][] = [
+  const wsHealth = wb.addWorksheet("Health Score");
+  wsHealth.columns = [
+    { header: "", key: "a", width: 42 },
+    { header: "", key: "b", width: 32 },
+  ];
+  const healthRows: (string | number)[][] = [
     ["TAX HEALTH SCORE", ""],
     ["", ""],
     ["Score (0-100)", result.healthScore.score],
@@ -157,9 +156,17 @@ export function exportTaxReportExcel(result: TaxResult, input: TaxInput): void {
     ["PERSONALIZED TIPS", ""],
     ...(result.healthScore.tips ?? []).map((tip, i) => [`${i + 1}. ${tip}`, ""]),
   ];
-  const wsHealth = XLSX.utils.aoa_to_sheet(healthData);
-  wsHealth["!cols"] = [{ wch: 40 }, { wch: 30 }];
-  XLSX.utils.book_append_sheet(wb, wsHealth, "Health Score");
+  wsHealth.addRows(healthRows);
 
-  XLSX.writeFile(wb, `Tax_Report_FY${result.fiscalYear ?? "2024-25"}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  // ── Trigger browser download ───────────────────────────────────────────────
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `Tax_Report_FY${result.fiscalYear ?? "2024-25"}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  anchor.click();
+  URL.revokeObjectURL(url);
 }

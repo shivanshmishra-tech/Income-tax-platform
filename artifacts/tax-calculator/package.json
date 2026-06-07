@@ -75,9 +75,9 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "exceljs": "^4.4.0",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
-    "react-dropzone": "^15.0.0",
-    "xlsx": "^0.18.5"
+    "react-dropzone": "^15.0.0"
   }
 }

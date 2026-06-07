@@ -212,7 +212,7 @@ export default function Dashboard() {
               <Button onClick={() => exportTaxReportPDF(taxResult, taxInput)} className="flex-1 h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold" data-testid="btn-export-pdf">
                 <Download className="w-4 h-4 mr-2" /> Export PDF Report
               </Button>
-              <Button onClick={() => exportTaxReportExcel(taxResult, taxInput)} variant="outline" className="flex-1 h-12 border-primary text-primary hover:bg-primary/5 font-semibold" data-testid="btn-export-excel">
+              <Button onClick={() => void exportTaxReportExcel(taxResult, taxInput)} variant="outline" className="flex-1 h-12 border-primary text-primary hover:bg-primary/5 font-semibold" data-testid="btn-export-excel">
                 <FileSpreadsheet className="w-4 h-4 mr-2" /> Export Excel
               </Button>
             </div>
